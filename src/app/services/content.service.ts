@@ -101,6 +101,9 @@ export class ContentService {
       )
         throw new Error('Invalid content response');
       result.content.catering ??= structuredClone(initialContent.catering);
+      for (const page of initialContent.pages)
+        if (!result.content.pages.some((p) => p.id === page.id))
+          result.content.pages.push(page);
       this.content.set(result.content);
       this.preview.set(preview);
       this.unavailable.set(false);

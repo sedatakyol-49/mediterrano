@@ -37,7 +37,9 @@ export class SeoService {
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({
       name: 'robots',
-      content: privatePage ? 'noindex,nofollow' : 'index,follow',
+      content: privatePage
+        ? 'noindex,nofollow'
+        : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
     });
     const canonical = this.baseUrl + (path === '/' ? '' : path);
     for (const [property, content] of Object.entries({
@@ -68,41 +70,11 @@ export class SeoService {
       this.document.head.appendChild(link);
     }
     link.href = canonical;
-    let schema = this.document.getElementById(
-      'local-business-schema',
-    ) as HTMLScriptElement | null;
-    if (privatePage) {
-      schema?.remove();
-      return;
-    }
-    if (!schema) {
-      schema = this.document.createElement('script');
-      schema.id = 'local-business-schema';
-      schema.type = 'application/ld+json';
-      this.document.head.appendChild(schema);
-    }
-    schema.textContent = JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': ['Restaurant', 'CafeOrCoffeeShop'],
-      name: settings['businessName'],
-      url: this.baseUrl,
-      telephone: settings['phone'],
-      email: settings['email'],
-      image: settings['heroImage']
-        ? this.baseUrl + '/' + settings['heroImage']
-        : undefined,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: settings['street'],
-        postalCode: settings['postalCode'],
-        addressLocality: settings['city'],
-        addressCountry: 'DE',
-      },
-      sameAs: [
-        settings['facebookUrl'],
-        settings['instagramUrl'],
-        settings['tiktokUrl'],
-      ].filter(Boolean),
-    });
+    // Structured data comes complete from the server (backend/seo.php) for the
+    // requested page; replacing it here would drop opening hours, menu and catering.
+    if (privatePage)
+      this.document
+        .querySelectorAll('script[type="application/ld+json"]')
+        .forEach((script) => script.remove());
   }
 }

@@ -13,6 +13,7 @@ const files = [
   "content.php",
   "upload.php",
   "operations.php",
+  "seo.php",
   "inquiries.php",
   "mail.php",
   "config.example.php",

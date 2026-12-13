@@ -98,6 +98,8 @@ function validateContent(array $content): array
             'body' => textField($row, 'body', 100000),
         ];
     }
+    // Pages added in later releases start with their seeded SEO texts.
+    foreach (defaultPages() as $id => $page) $pages[$id] ??= $page;
     // Fixed site routes always need a content record, even if their body is empty.
     foreach (['home', 'produkte', 'ueber-uns', 'kontakt', 'impressum', 'datenschutz', 'agb'] as $id) {
         if (!isset($pages[$id])) { throw new InvalidArgumentException('Fehlende Seite: ' . $id); }
@@ -143,6 +145,20 @@ function validateNavigation(mixed $navigation): array
 function pageEnabled(string $id): bool
 {
     return validateNavigation(document('published')['content']['navigation'] ?? null)[$id];
+}
+
+/** Seeded records of pages added after the first release, keyed by id. */
+function defaultPages(): array
+{
+    $seed = json_decode(file_get_contents(__DIR__ . '/seed.json'), true, 64, JSON_THROW_ON_ERROR)['pages'];
+    return array_column(array_filter($seed, fn($p) => in_array($p['id'], ['angebot-anfragen', 'catering-anfragen'], true)), null, 'id');
+}
+
+function withDefaultPages(array $pages): array
+{
+    $ids = array_column($pages, 'id');
+    foreach (defaultPages() as $id => $page) if (!in_array($id, $ids, true)) $pages[] = $page;
+    return $pages;
 }
 
 /** The seeded catering menu, used for installations saved before catering existed. */
@@ -208,6 +224,7 @@ function publicCatering(array $content): array
 function publicContent(array $content): array
 {
     $content['catering'] = publicCatering($content);
+    $content['pages'] = withDefaultPages($content['pages']);
     $content['navigation'] = validateNavigation($content['navigation'] ?? null);
     $content['categories'] = array_values(array_filter($content['categories'], fn($row) => $row['visible']));
     $ids = array_column($content['categories'], 'id');

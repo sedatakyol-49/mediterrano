@@ -5,6 +5,8 @@ declare(strict_types=1);
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 if ($path === '/api/index.php') { require dirname(__DIR__) . '/public/api/index.php'; return true; }
 if ($path === '/contact.php') { require dirname(__DIR__) . '/public/contact.php'; return true; }
+// Pages, sitemap and llms.txt go through the SEO renderer, as on IONOS.
+if (in_array($path, ['/sitemap.xml', '/llms.txt'], true) || !preg_match('/\.[a-z0-9]+$/i', $path)) { require dirname(__DIR__) . '/public/site.php'; return true; }
 require __DIR__ . '/bootstrap.php';
 $root = realpath(config()['public_dir']);
 $file = realpath($root . '/' . rawurldecode($path));

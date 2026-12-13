@@ -134,6 +134,14 @@ API henüz kurulmadığında veya erişilemediğinde ziyaretçi arayüzü derlem
 - WhatsApp otomatik bildirim değildir: müşteri başarılı kayıt sonrası hazır mesaj bağlantısına basar ve WhatsApp'ta kendisi gönderir. İşletme numarası **Betriebsdaten → WhatsApp** alanına ülke koduyla girilip yayınlanır (örnek `+491701234567`). Numara boşsa bağlantı gösterilmez; sabit hat numarası otomatik varsayılmaz. API anahtarı gerekmez.
 - Dağıtımda yeni `backend/inquiries.php` ve `backend/mail.php` dosyaları, değişen `backend/content.php`, `public/api/index.php` ve `public/contact.php` birlikte aktarılmalıdır. Önce backend, sonra public PHP ve JS/CSS, son olarak `index.html` yüklenir. Özel config, uploads ve veritabanı korunur. Yeni yasal sayfalar ve talep formu mobil/masaüstü tarayıcıda ayrıca gözden geçirilmelidir.
 
+### SEO ve yapay zekâ aramaları
+
+- Bütün sayfa istekleri `public/.htaccess` üzerinden `public/site.php` dosyasına gider. Bu dosya derlenmiş `index.html`'i yayınlanmış içerikle doldurur: sayfaya özel başlık, açıklama, canonical, Open Graph, schema.org verisi (işletme ve açılış saatleri, fiyatlı menü, catering hizmeti, breadcrumb) ve `<app-root>` içinde JavaScript çalıştırmayan tarayıcılar için okunabilir HTML. Angular açılınca bu HTML'in yerini alır.
+- Bilinmeyen adresler 404, kapatılmış sayfalar ana sayfaya 302, sonda `/` olan adresler 301 döner.
+- `/sitemap.xml` ve `/llms.txt` yayınlanmış içerikten otomatik üretilir; kapatılmış sayfalar listelenmez.
+- Başlık ve açıklamalar **Seiten & SEO** bölümünden düzenlenir. Açıklama 120–155 karakter olmalıdır.
+- Sunucu hatasında `site.php` düz `index.html`'i döndürür, site çalışmaya devam eder. Dağıtımda `backend/seo.php` ve `public/site.php` `.htaccess`'ten önce yüklenmelidir.
+
 ### İşletme yönetimi
 
 Admin panelindeki **Etiketten & Druck**, **Angebote** ve **Personal & Zeiten** bölümleri, `cms_documents` tablosundaki ayrı `operations` kaydında tutulur. `/api/index.php?action=operations` yalnızca yönetici oturumuyla erişilebilir; PUT için CSRF ve sürüm kontrolü gerekir. Bu veriler yayınlanan web sitesi JSON'una veya başlangıç içeriğine eklenmez. İlk yönetici erişiminde boş kayıt oluşturulur; mevcut kurulum için yeniden SQL importu gerekmez. Bütün mevcut yöneticiler bu bölümlere erişebilir.

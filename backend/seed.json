@@ -943,6 +943,18 @@
       "title": "AGB | Mediterrano",
       "description": "Allgemeine Geschäftsbedingungen.",
       "body": "<section class=\"page-hero\">\n  <h1>Allgemeine Geschaeftsbedingungen</h1>\n  <p>Hinweise fuer Verkauf vor Ort, Vorbestellungen und Reservierungen</p>\n</section>\n\n<section class=\"container\">\n  <div class=\"content\">\n    <h2>§ 1 Geltungsbereich</h2>\n    <p>\n      Diese Allgemeinen Geschaeftsbedingungen gelten fuer den Verkauf von Waren sowie fuer\n      Vorbestellungen, Reservierungen und sonstige Leistungen von Mediterrano - Feinkost & Cafe\n      in Emmendingen.\n    </p>\n\n    <h2>§ 2 Angebot und Vertragsschluss</h2>\n    <p>\n      Die auf dieser Website gezeigten Produkte dienen zur Information ueber unser Sortiment.\n      Sie stellen kein verbindliches Online-Kaufangebot dar. Ein Vertrag kommt erst durch\n      Kauf im Geschaeft, durch eine bestaetigte Vorbestellung oder durch eine individuell\n      abgestimmte Anfrage zustande.\n    </p>\n\n    <h2>§ 3 Preise und Zahlung</h2>\n    <p>\n      Alle angegebenen Preise verstehen sich inklusive gesetzlicher Umsatzsteuer. Preise koennen\n      je nach Tagesangebot, Gewicht oder individueller Zusammenstellung variieren.\n    </p>\n    <p>\n      Die Zahlung erfolgt in der Regel bar oder per EC-Karte. Andere Zahlungsarten koennen im\n      Einzelfall vereinbart werden.\n    </p>\n\n    <h2>§ 4 Vorbestellungen und Reservierungen</h2>\n    <p>\n      Vorbestellungen, Platten, Geschenkzusammenstellungen oder Reservierungen werden individuell\n      abgestimmt. Bitte holen Sie bestellte Waren zum vereinbarten Termin moeglichst puenktlich ab.\n      Falls sich etwas aendert, bitten wir um rechtzeitige Rueckmeldung.\n    </p>\n\n    <h2>§ 5 Verfuegbarkeit und Aenderungen</h2>\n    <p>\n      Unser Sortiment ist teilweise frisch, saisonal und tagesabhaengig. Daher kann es vorkommen,\n      dass einzelne Produkte kurzfristig nicht verfuegbar sind oder durch gleichwertige Alternativen\n      ersetzt werden.\n    </p>\n\n    <h2>§ 6 Gewaehrleistung</h2>\n    <p>\n      Es gelten die gesetzlichen Gewaehrleistungsrechte. Bei Lebensmitteln ist ein Umtausch aus\n      hygienischen Gruenden ausgeschlossen, es sei denn, die Ware weist nachweislich einen Mangel auf.\n    </p>\n\n    <h2>§ 7 Haftung</h2>\n    <p>\n      Wir haften nach den gesetzlichen Vorschriften fuer Vorsatz, grobe Fahrlaessigkeit sowie bei\n      Verletzung von Leben, Koerper und Gesundheit. Im Uebrigen haften wir nur fuer die Verletzung\n      wesentlicher Pflichten, soweit dies gesetzlich vorgesehen ist.\n    </p>\n\n    <h2>§ 8 Schlussbestimmungen</h2>\n    <p>\n      Es gilt deutsches Recht. Sollten einzelne Bestimmungen dieser AGB ganz oder teilweise unwirksam\n      sein, bleibt die Wirksamkeit der uebrigen Bestimmungen unberuehrt.\n    </p>\n\n    <p><strong>Stand: April 2026</strong></p>\n  </div>\n</section>\n"
+    },
+    {
+      "id": "catering-anfragen",
+      "title": "Catering in Emmendingen | Mediterrano Genusswelt",
+      "description": "Mediterranes Catering aus Emmendingen: Antipasti-Platten, Börek, Fingerfood und warme Hausmannskost für Feiern und Firmen. Jetzt unverbindlich anfragen.",
+      "body": ""
+    },
+    {
+      "id": "angebot-anfragen",
+      "title": "Angebot anfragen | Mediterrano Emmendingen",
+      "description": "Stellen Sie Feinkost, Antipasti und Spezialitäten von Mediterrano für Ihren Anlass zusammen und erhalten Sie ein persönliches, unverbindliches Angebot.",
+      "body": ""
     }
   ],
   "catering": {

@@ -5,11 +5,18 @@
   # API errors must return their own status, not the Angular HTML shell.
   RewriteRule ^api(?:/|$) - [L]
 
-  RewriteRule ^index\.html$ - [L]
+  # Generated from the published content.
+  RewriteRule ^(sitemap\.xml|llms\.txt)$ site.php [L]
+
+  # One address per page: /index.html is the start page.
+  RewriteRule ^index\.html$ / [R=301,L]
+  RewriteRule ^$ site.php [L]
+
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
   RewriteRule ^contact\.php$ contact.php [L]
-  RewriteRule . /index.html [L]
+  # Pages get server-rendered SEO tags and content; unknown addresses answer 404.
+  RewriteRule . site.php [L]
 </IfModule>

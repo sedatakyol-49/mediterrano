@@ -609,7 +609,9 @@
               *ngIf="
                 page.id !== 'home' &&
                 page.id !== 'produkte' &&
-                page.id !== 'kontakt'
+                page.id !== 'kontakt' &&
+                page.id !== 'angebot-anfragen' &&
+                page.id !== 'catering-anfragen'
               "
               ><button (click)="choosePageImage(page)">
                 Foto in die Seite einfügen</button

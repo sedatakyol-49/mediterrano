@@ -9,6 +9,7 @@ import { randomBytes } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { phpRuntime, phpString } from "./php-runtime.mjs";
 import { testOperations } from './test-operations.mjs';
+import { testSeo, seoTemplate } from './test-seo.mjs';
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "mediterrano-api-"));
 const publicDirectory = path.join(temporary, "public");
@@ -21,7 +22,9 @@ fs.writeFileSync(
   config,
   `<?php return ['dsn' => ${phpString("sqlite:" + path.join(temporary, "cms.sqlite"))}, 'secure_cookies' => false, 'public_dir' => ${phpString(publicDirectory)}];`,
 );
-const env = { ...process.env, MEDITERRANO_CONFIG: config };
+const indexTemplate = path.join(temporary, "index.html");
+fs.writeFileSync(indexTemplate, seoTemplate);
+const env = { ...process.env, MEDITERRANO_CONFIG: config, MEDITERRANO_INDEX: indexTemplate };
 const runtime = phpRuntime();
 function php(file, input) {
   return execFileSync(runtime.executable, [...runtime.args, file], {
@@ -273,6 +276,7 @@ try {
       assert.match(refused.data.message, /derzeit nicht möglich/);
     }
   }
+  await testSeo(request, base);
   assert.ok(
     !published.products.some(
       (product) => product.categoryId === changed.categories[1].id,
