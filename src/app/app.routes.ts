@@ -14,6 +14,23 @@ export const routes: Routes = [
     title: 'Angebot anfragen | Mediterrano',
   },
   {
+    path: 'catering-anfragen',
+    loadComponent: () =>
+      import('./pages/catering-request/catering-request.component').then(
+        (m) => m.CateringRequestComponent,
+      ),
+    title: 'Catering anfragen | Mediterrano Emmendingen',
+    data: {
+      seo: {
+        title: 'Catering anfragen | Mediterrano Emmendingen',
+        description:
+          'Mediterranes Catering aus Emmendingen: Antipasti-Platten, Fingerfood, Börek und warme Hausmannskost für Feiern und Firmenveranstaltungen. Jetzt unverbindlich anfragen.',
+        keywords:
+          'Catering Emmendingen, mediterranes Catering, Antipasti Platte, Fingerfood Catering, türkisches Catering Emmendingen',
+      },
+    },
+  },
+  {
     path: 'admin',
     loadComponent: () =>
       import('./pages/admin/admin.component').then(

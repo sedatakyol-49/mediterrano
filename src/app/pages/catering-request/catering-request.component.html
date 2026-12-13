@@ -1,0 +1,271 @@
+<main class="catering-page">
+  <div class="hero">
+  <header class="intro">
+    <p class="eyebrow">Mediterrano Genusswelt · Catering</p>
+    <h1>Catering.<br /><em>Rustikal &amp; familiär.</em></h1>
+    <p>{{ site.cateringIntro() }}</p>
+    <ul class="highlights">
+      <li *ngFor="let h of highlights">{{ h }}</li>
+    </ul>
+    <div class="steps">
+      <span>01 Gerichte wählen</span><span>02 Anlass beschreiben</span
+      ><span>03 Persönliches Angebot erhalten</span>
+    </div>
+  </header>
+  <figure class="brochure">
+    <a
+      *ngFor="let page of brochure; let i = index"
+      [href]="page.src"
+      target="_blank"
+      rel="noopener"
+      [class]="'page page-' + i"
+      [attr.aria-label]="page.alt + ' in voller Größe öffnen'"
+      ><img [src]="page.src" [alt]="page.alt" loading="lazy" width="1600" height="1035"
+    /></a>
+    <figcaption>
+      Unsere Catering-Broschüre ·
+      <a [href]="brochure[1].src" download="Mediterrano-Catering-Menue.jpg"
+        >Menü herunterladen</a
+      >
+    </figcaption>
+  </figure>
+  </div>
+
+  <section *ngIf="reference; else editor" class="confirmation" aria-live="polite">
+    <span class="eyebrow">Cateringanfrage eingegangen</span>
+    <h2>Vielen Dank für Ihre Anfrage.</h2>
+    <p>
+      Wir prüfen Ihre Wünsche für {{ guests }} Personen und melden uns
+      persönlich mit einem unverbindlichen Angebot bei Ihnen.
+    </p>
+    <p>Ihre Referenz: <strong>{{ reference }}</strong></p>
+    <a
+      *ngIf="whatsappUrl"
+      class="primary"
+      [href]="whatsappUrl"
+      target="_blank"
+      rel="noopener"
+      >Zusätzlich per WhatsApp senden</a
+    >
+    <p *ngIf="whatsappUrl" class="hint">
+      WhatsApp öffnet eine vorbereitete Nachricht. Sie entscheiden selbst, ob
+      Sie diese senden.
+    </p>
+    <a routerLink="/">Zur Startseite</a>
+  </section>
+
+  <ng-template #editor>
+    <button type="button" class="selection-jump" (click)="showSelection()">
+      Ihre Auswahl ({{ count }}) · Zur Anfrage ↓
+    </button>
+    <div class="layout">
+      <section class="menu" aria-label="Catering-Menü">
+        <section *ngFor="let group of groups()" class="group">
+          <header>
+            <div>
+              <h2>{{ group.title }}</h2>
+              <p *ngIf="group.description">{{ group.description }}</p>
+            </div>
+            <span class="limit" *ngIf="group.maxChoices"
+              >{{ countIn(group.id) }} / {{ group.maxChoices }} gewählt</span
+            >
+          </header>
+          <img
+            *ngIf="group.image"
+            class="group-image"
+            [src]="group.image"
+            [alt]="group.title"
+            loading="lazy"
+          />
+          <div class="dishes">
+            <button
+              type="button"
+              *ngFor="let item of group.items"
+              class="dish"
+              [class.picked]="picked.has(item.id)"
+              [class.has-image]="item.image"
+              [disabled]="busy || blocked(group.id, group.maxChoices, item.id)"
+              [attr.aria-pressed]="picked.has(item.id)"
+              (click)="toggle(item.id)"
+            >
+              <img
+                *ngIf="item.image"
+                [src]="item.image"
+                [alt]="item.imageAlt || item.name"
+                loading="lazy"
+              />
+              <span class="dish-copy">
+                <strong>{{ item.name }}</strong>
+                <small *ngIf="item.description">{{ item.description }}</small>
+              </span>
+              <span class="check" aria-hidden="true">{{
+                picked.has(item.id) ? "✓" : "+"
+              }}</span>
+            </button>
+          </div>
+        </section>
+        <p *ngIf="!groups().length">
+          Das Catering-Menü wird gerade überarbeitet. Bitte kontaktieren Sie uns
+          direkt.
+        </p>
+      </section>
+
+      <aside id="catering-details">
+        <form #f="ngForm" (ngSubmit)="f.valid && submit()">
+          <fieldset [disabled]="busy">
+            <p class="eyebrow">Ihre Cateringanfrage</p>
+            <h2>Ihre Auswahl</h2>
+            <p *ngIf="!count" class="empty">
+              Wählen Sie links Ihre Wunschgerichte. Wir stimmen Mengen und
+              Portionen passend zur Personenzahl ab.
+            </p>
+            <div *ngFor="let group of selection" class="summary">
+              <strong>{{ group.title }}</strong>
+              <ul>
+                <li *ngFor="let item of group.items">
+                  {{ item.name }}
+                  <button
+                    type="button"
+                    (click)="toggle(item.id)"
+                    [attr.aria-label]="item.name + ' entfernen'"
+                  >
+                    ×
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <h3>Ihre Veranstaltung</h3>
+            <label
+              >Anlass<select name="eventType" [(ngModel)]="eventType">
+                <option value="">Bitte wählen</option>
+                <option *ngFor="let t of eventTypes" [value]="t">{{ t }}</option>
+              </select></label
+            >
+            <div class="form-pair">
+              <label
+                >Datum *<input
+                  type="date"
+                  name="eventDate"
+                  [(ngModel)]="eventDate"
+                  [min]="minDate"
+                  required /></label
+              ><label
+                >Uhrzeit<input
+                  type="time"
+                  name="eventTime"
+                  [(ngModel)]="eventTime"
+              /></label>
+            </div>
+            <label
+              >Personenzahl *<input
+                type="number"
+                name="guests"
+                [(ngModel)]="guests"
+                min="1"
+                max="10000"
+                step="1"
+                required
+            /></label>
+            <div class="services" role="radiogroup" aria-label="Service">
+              <label *ngFor="let s of services" [class.active]="service === s[0]"
+                ><input
+                  type="radio"
+                  name="service"
+                  [value]="s[0]"
+                  [(ngModel)]="service"
+                />{{ s[1] }}</label
+              >
+            </div>
+            <label *ngIf="service !== 'pickup'"
+              >Lieferadresse / Veranstaltungsort *<textarea
+                name="address"
+                [(ngModel)]="address"
+                maxlength="1000"
+                rows="2"
+                required
+              ></textarea></label
+            ><label
+              >Ernährung &amp; Allergien<input
+                name="dietary"
+                [(ngModel)]="dietary"
+                maxlength="2000"
+                placeholder="z. B. 5 × vegetarisch, 1 × glutenfrei"
+            /></label>
+
+            <h3>Ihre Kontaktdaten</h3>
+            <label
+              >Name *<input
+                name="name"
+                [(ngModel)]="name"
+                required
+                maxlength="200"
+                autocomplete="name" /></label
+            ><label
+              >E-Mail *<input
+                name="email"
+                type="email"
+                email
+                [(ngModel)]="email"
+                required
+                maxlength="190"
+                autocomplete="email" /></label
+            ><label
+              >Telefon<input
+                name="phone"
+                type="tel"
+                [(ngModel)]="phone"
+                maxlength="80"
+                autocomplete="tel" /></label
+            ><label
+              >Weitere Wünsche<textarea
+                name="message"
+                [(ngModel)]="message"
+                maxlength="5000"
+                rows="3"
+                placeholder="Budget, Geschirr, Abholzeit, besondere Wünsche …"
+              ></textarea>
+            </label>
+            <label class="trap" aria-hidden="true"
+              >Website<input
+                name="website"
+                [(ngModel)]="website"
+                tabindex="-1"
+                autocomplete="off"
+            /></label>
+            <label class="consent"
+              ><input
+                type="checkbox"
+                name="consent"
+                [(ngModel)]="consent"
+                required
+              /><span
+                >Ich habe die
+                <a routerLink="/datenschutz" target="_blank"
+                  >Datenschutzhinweise</a
+                >
+                gelesen. Meine Angaben dürfen zur Bearbeitung dieser Anfrage
+                verwendet werden. *</span
+              ></label
+            >
+            <p class="hint">
+              Unverbindliche Anfrage – keine Bestellung. Mengen, Preise und
+              Lieferkosten erhalten Sie mit unserem persönlichen Angebot.
+            </p>
+            <p *ngIf="error" role="alert" class="error">{{ error }}</p>
+            <button
+              class="primary submit"
+              [disabled]="busy || !count || f.invalid"
+            >
+              {{
+                busy
+                  ? "Anfrage wird gesendet …"
+                  : "Unverbindlich Catering anfragen"
+              }}
+            </button>
+          </fieldset>
+        </form>
+      </aside>
+    </div>
+  </ng-template>
+</main>

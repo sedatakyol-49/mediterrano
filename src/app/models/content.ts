@@ -27,11 +27,38 @@ export interface ContentPage {
   body: string;
 }
 
+export interface CateringGroup {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  /** Maximum selectable dishes in this group; 0 means unlimited. */
+  maxChoices: number;
+  visible: boolean;
+}
+
+export interface CateringItem {
+  id: string;
+  groupId: string;
+  name: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  visible: boolean;
+}
+
+export interface CateringMenu {
+  intro: string;
+  groups: CateringGroup[];
+  items: CateringItem[];
+}
+
 export interface SiteContent {
   categories: Category[];
   products: Product[];
   settings: Record<string, string>;
   pages: ContentPage[];
+  catering: CateringMenu;
 }
 
 export interface ContentRevision {

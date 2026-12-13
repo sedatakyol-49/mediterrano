@@ -4,7 +4,7 @@ import { AdminApiService } from '../../services/admin-api.service';
 import seed from '../../data/initial-content.json';
 import { SiteContent } from '../../models/content';
 import { basePrice, offerTotals, shiftMinutes } from '../../models/operations';
-import { labelsDocument, offerDocument } from './operations-print';
+import { fitLabels, labelsDocument, offerDocument } from './operations-print';
 
 describe('Business operations', () => {
   let component: OperationsComponent;
@@ -150,6 +150,33 @@ describe('Business operations', () => {
         frame.contentDocument!.querySelector<HTMLElement>('.label')!;
       expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
       expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
+    } finally {
+      frame.remove();
+    }
+  });
+  it('shrinks text to fit small 70 × 36 mm labels and flags hopeless ones', async () => {
+    component.addLabel(true);
+    const short = { ...component.label!, name: 'Gelbe Rosinen', origin: 'Türkei' };
+    const huge = { ...short, ingredients: 'Sehr langer Text '.repeat(60) };
+    const frame = document.createElement('iframe');
+    frame.style.width = '1000px';
+    document.body.appendChild(frame);
+    try {
+      await new Promise<void>((resolve) => {
+        frame.onload = () => resolve();
+        frame.srcdoc = labelsDocument(
+          [short, huge],
+          { ...component.printSettings, width: 70, height: 36, paper: 'a4' },
+          { logoImage: 'assets/mediteranno-logo.jpg' },
+        );
+      });
+      const doc = frame.contentDocument!;
+      await doc.fonts.ready;
+      expect(fitLabels(doc)).toBe(1);
+      const [fitted, flagged] = doc.querySelectorAll<HTMLElement>('.label');
+      expect(fitted.scrollHeight).toBeLessThanOrEqual(fitted.clientHeight + 1);
+      expect(fitted.classList).not.toContain('too-long');
+      expect(flagged.classList).toContain('too-long');
     } finally {
       frame.remove();
     }

@@ -50,6 +50,10 @@ try {
         require dirname(__DIR__, 2) . '/backend/inquiries.php';
         respond(createInquiry(input()), 201);
     }
+    if ($action === 'request-catering' && $method === 'POST') {
+        require dirname(__DIR__, 2) . '/backend/inquiries.php';
+        respond(createCateringInquiry(input()), 201);
+    }
     requireAdmin();
     if ($action === 'inquiries') {
         require dirname(__DIR__, 2) . '/backend/inquiries.php';
@@ -86,7 +90,10 @@ try {
         respond(['success' => true]);
     }
     if ($action === 'draft' && $method === 'GET') {
-        respond(document('draft'));
+        $draft = document('draft');
+        // Drafts saved before the catering menu existed start from the seeded menu.
+        $draft['content']['catering'] ??= defaultCatering();
+        respond($draft);
     }
     if ($action === 'draft' && $method === 'PUT') {
         $data = input();

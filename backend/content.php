@@ -120,11 +120,72 @@ function validateContent(array $content): array
     if (!filter_var($settings['email'], FILTER_VALIDATE_EMAIL)) {
         throw new InvalidArgumentException('Ungültige E-Mail-Adresse.');
     }
-    return ['categories' => array_values($categories), 'products' => array_values($products), 'pages' => array_values($pages), 'settings' => $settings];
+    return ['categories' => array_values($categories), 'products' => array_values($products), 'pages' => array_values($pages), 'settings' => $settings, 'catering' => validateCatering($content['catering'] ?? null)];
+}
+
+/** The seeded catering menu, used for installations saved before catering existed. */
+function defaultCatering(): array
+{
+    return json_decode(file_get_contents(__DIR__ . '/seed.json'), true, 64, JSON_THROW_ON_ERROR)['catering'];
+}
+
+function validateCatering(mixed $catering): array
+{
+    $catering ??= defaultCatering();
+    if (!is_array($catering) || !is_array($catering['groups'] ?? null) || !is_array($catering['items'] ?? null)
+        || count($catering['groups']) > 50 || count($catering['items']) > 500) {
+        throw new InvalidArgumentException('Ungültiges Catering-Menü.');
+    }
+    $groups = [];
+    foreach ($catering['groups'] as $row) {
+        if (!is_array($row)) { throw new InvalidArgumentException('Ungültige Catering-Gruppe.'); }
+        $id = identifier($row);
+        $max = $row['maxChoices'] ?? 0;
+        if (isset($groups[$id]) || !is_int($max) || $max < 0 || $max > 50) {
+            throw new InvalidArgumentException('Catering-Gruppe oder Auswahlgrenze ungültig.');
+        }
+        $groups[$id] = [
+            'id' => $id,
+            'title' => textField($row, 'title', 200, true),
+            'description' => textField($row, 'description', 2000),
+            'image' => mediaPath(textField($row, 'image', 500)),
+            'maxChoices' => $max,
+            'visible' => ($row['visible'] ?? true) === true,
+        ];
+    }
+    $items = [];
+    foreach ($catering['items'] as $row) {
+        if (!is_array($row)) { throw new InvalidArgumentException('Ungültiges Catering-Gericht.'); }
+        $id = identifier($row);
+        $groupId = identifier($row, 'groupId');
+        if (isset($items[$id]) || !isset($groups[$groupId])) {
+            throw new InvalidArgumentException('Catering-Gericht oder Gruppe ungültig.');
+        }
+        $items[$id] = [
+            'id' => $id, 'groupId' => $groupId,
+            'name' => textField($row, 'name', 200, true),
+            'description' => textField($row, 'description', 2000),
+            'image' => mediaPath(textField($row, 'image', 500)),
+            'imageAlt' => textField($row, 'imageAlt', 500),
+            'visible' => ($row['visible'] ?? true) === true,
+        ];
+    }
+    return ['intro' => textField($catering, 'intro', 4000), 'groups' => array_values($groups), 'items' => array_values($items)];
+}
+
+/** Visible catering groups and dishes only; older documents fall back to the seeded menu. */
+function publicCatering(array $content): array
+{
+    $catering = $content['catering'] ?? defaultCatering();
+    $catering['groups'] = array_values(array_filter($catering['groups'], fn($row) => $row['visible']));
+    $ids = array_column($catering['groups'], 'id');
+    $catering['items'] = array_values(array_filter($catering['items'], fn($row) => $row['visible'] && in_array($row['groupId'], $ids, true)));
+    return $catering;
 }
 
 function publicContent(array $content): array
 {
+    $content['catering'] = publicCatering($content);
     $content['categories'] = array_values(array_filter($content['categories'], fn($row) => $row['visible']));
     $ids = array_column($content['categories'], 'id');
     $content['products'] = array_values(array_filter($content['products'], fn($row) => $row['visible'] && in_array($row['categoryId'], $ids, true)));

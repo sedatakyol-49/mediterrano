@@ -1,5 +1,28 @@
+export type CateringService = 'pickup' | 'delivery' | 'buffet';
+
+export interface CateringRequest {
+  eventType: string;
+  eventTime: string;
+  service: CateringService;
+  dietary: string;
+  selections: {
+    groupId: string;
+    title: string;
+    items: { id: string; name: string; description: string; image: string }[];
+  }[];
+}
+
+export const cateringServiceLabels: Record<CateringService, string> = {
+  pickup: 'Selbstabholung',
+  delivery: 'Lieferung',
+  buffet: 'Lieferung mit Buffet-Aufbau',
+};
+
 export interface Inquiry {
   id: string;
+  /** Missing on records created before catering requests existed. */
+  type?: 'offer' | 'catering';
+  catering?: CateringRequest;
   createdAt: string;
   status: 'new' | 'contacted' | 'quoted' | 'closed';
   customer: {

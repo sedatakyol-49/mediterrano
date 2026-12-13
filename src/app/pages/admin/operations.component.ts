@@ -11,6 +11,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { AdminApiService } from '../../services/admin-api.service';
 import { MediaItem, SiteContent } from '../../models/content';
+import { Inquiry, cateringServiceLabels } from '../../models/inquiry';
 import {
   LabelRecord,
   Offer,
@@ -349,6 +350,79 @@ export class OperationsComponent implements OnChanges {
     }
     this.data.offers.unshift(this.offer);
     this.markDirty();
+  }
+  /**
+   * Creates an unsaved offer draft prefilled from a customer inquiry.
+   * Catering dishes start at 0 € per person: prices are set by the team.
+   */
+  async offerFromInquiry(inquiry: Inquiry) {
+    if (!this.data) await this.load();
+    if (!this.data) return;
+    this.addOffer();
+    const offer = this.offer!;
+    const c = inquiry.customer;
+    const catering = inquiry.type === 'catering' ? inquiry.catering : undefined;
+    Object.assign(offer, {
+      title: catering
+        ? `Catering-Angebot${catering.eventType ? ' · ' + catering.eventType : ''}`
+        : 'Angebot',
+      customer: c.name,
+      email: c.email,
+      address: c.address,
+      eventDate: c.eventDate,
+      guests: inquiry.guests ?? 0,
+    });
+    const line = (
+      name: string,
+      quantity: number,
+      unit: string,
+      unitCents = 0,
+      description = '',
+      image = '',
+    ): OfferLine => ({
+      id: this.id(),
+      name,
+      description,
+      image,
+      quantity,
+      unit,
+      unitCents,
+      taxRate: null,
+    });
+    if (catering) {
+      offer.lines = catering.selections.flatMap((g) =>
+        g.items.map((i) =>
+          line(i.name, inquiry.guests || 1, 'Person', 0, i.description, i.image),
+        ),
+      );
+      if (catering.service !== 'pickup')
+        offer.lines.push(
+          line(cateringServiceLabels[catering.service], 1, 'pauschal'),
+        );
+    } else {
+      offer.lines = inquiry.items.map((i) =>
+        line(
+          i.name,
+          i.quantity,
+          i.priceMode === 'person' ? 'Person' : 'Einheit',
+          i.priceCents ?? 0,
+          i.description,
+          i.image,
+        ),
+      );
+    }
+    offer.notes = [
+      `Aus Kundenanfrage ${inquiry.id}. Preise, Mengen und Steuersätze prüfen.`,
+      catering?.eventTime && `Uhrzeit: ${catering.eventTime}`,
+      catering?.dietary && `Ernährung / Allergien: ${catering.dietary}`,
+      c.phone && `Telefon: ${c.phone}`,
+      c.message && `Wünsche: ${c.message}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+      .slice(0, 2000);
+    this.message =
+      'Angebotsentwurf aus der Anfrage erstellt. Bitte Preise ergänzen und speichern.';
   }
   addLine(manual = false) {
     if (!this.offer) return;

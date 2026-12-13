@@ -48,6 +48,22 @@ export class ContentService {
         };
       }),
   );
+  /** Visible catering groups with their visible dishes, in menu order. */
+  readonly cateringGroups = computed(() => {
+    const menu = this.content().catering ?? initialContent.catering;
+    return menu.groups
+      .filter((group) => group.visible)
+      .map((group) => ({
+        ...group,
+        items: menu.items.filter(
+          (item) => item.visible && item.groupId === group.id,
+        ),
+      }))
+      .filter((group) => group.items.length);
+  });
+  readonly cateringIntro = computed(
+    () => (this.content().catering ?? initialContent.catering).intro,
+  );
   readonly mapsUrl = computed(
     () =>
       'https://maps.google.com/?q=' +
@@ -75,6 +91,7 @@ export class ContentService {
         !Array.isArray(result.content?.pages)
       )
         throw new Error('Invalid content response');
+      result.content.catering ??= structuredClone(initialContent.catering);
       this.content.set(result.content);
       this.preview.set(preview);
       this.unavailable.set(false);

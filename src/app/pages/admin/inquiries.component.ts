@@ -10,7 +10,11 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminApiService } from '../../services/admin-api.service';
-import { InquiryRevision } from '../../models/inquiry';
+import {
+  Inquiry,
+  InquiryRevision,
+  cateringServiceLabels,
+} from '../../models/inquiry';
 
 @Component({
   selector: 'app-inquiries',
@@ -21,7 +25,7 @@ import { InquiryRevision } from '../../models/inquiry';
       <div>
         <p class="eyebrow">Kundenservice</p>
         <h1>Kundenanfragen</h1>
-        <p>Persönliche Zusammenstellungen von Ihrer Website.</p>
+        <p>Angebots- und Cateringanfragen von Ihrer Website.</p>
       </div>
       <button (click)="load()" [disabled]="busy">Aktualisieren</button>
     </header>
@@ -34,6 +38,12 @@ import { InquiryRevision } from '../../models/inquiry';
           type="search"
           [(ngModel)]="search"
           placeholder="Name, Referenz oder E-Mail" /></label
+      ><label
+        >Art<select [(ngModel)]="typeFilter">
+          <option value="">Alle Arten</option>
+          <option value="catering">Catering</option>
+          <option value="offer">Angebot / Produkte</option>
+        </select></label
       ><label
         >Status<select [(ngModel)]="filter">
           <option value="">Alle Anfragen</option>
@@ -54,7 +64,10 @@ import { InquiryRevision } from '../../models/inquiry';
           <small>{{ row.content.createdAt | date: 'dd.MM.yyyy · HH:mm' }}</small
           ><strong>{{ row.content.customer.name }}</strong
           ><span
-            >{{ row.content.items.length }} Positionen ·
+            ><b class="type" [class.catering]="isCatering(row.content)">{{
+              isCatering(row.content) ? 'Catering' : 'Angebot'
+            }}</b>
+            {{ positions(row.content) }} ·
             {{ statusLabel(row.content.status) }}</span
           ><small>{{ row.content.id }}</small>
         </button>
@@ -62,10 +75,23 @@ import { InquiryRevision } from '../../models/inquiry';
       <section *ngIf="selected as row" class="detail">
         <header>
           <div>
-            <p class="eyebrow">{{ row.content.id }}</p>
+            <p class="eyebrow">
+              {{ isCatering(row.content) ? 'Cateringanfrage' : 'Angebotsanfrage' }}
+              · {{ row.content.id }}
+            </p>
             <h2>{{ row.content.customer.name }}</h2>
           </div>
-          <span class="badge">{{ statusLabel(row.content.status) }}</span>
+          <div class="detail-actions">
+            <span class="badge">{{ statusLabel(row.content.status) }}</span>
+            <button
+              type="button"
+              class="primary"
+              [disabled]="busy"
+              (click)="createOffer.emit(row.content)"
+            >
+              Als Angebot übernehmen
+            </button>
+          </div>
         </header>
         <dl>
           <dt>E-Mail</dt>
@@ -81,8 +107,19 @@ import { InquiryRevision } from '../../models/inquiry';
             {{ row.content.customer.eventDate || 'Offen' }} ·
             {{ row.content.guests || 'Offene Anzahl' }} Personen
           </dd>
+          <ng-container *ngIf="row.content.catering as c">
+            <dt>Anlass</dt>
+            <dd>
+              {{ c.eventType || 'Nicht angegeben' }}
+              <ng-container *ngIf="c.eventTime">· {{ c.eventTime }} Uhr</ng-container>
+            </dd>
+            <dt>Service</dt>
+            <dd>{{ serviceLabels[c.service] || c.service }}</dd>
+            <dt>Ernährung</dt>
+            <dd>{{ c.dietary || 'Keine Angaben' }}</dd>
+          </ng-container>
           <dt>Ort / Adresse</dt>
-          <dd>{{ row.content.customer.address || 'Offen' }}</dd>
+          <dd>{{ row.content.customer.address || (isCatering(row.content) ? 'Selbstabholung' : 'Offen') }}</dd>
         </dl>
         <h3>Wünsche</h3>
         <p class="multiline">
@@ -90,7 +127,27 @@ import { InquiryRevision } from '../../models/inquiry';
             row.content.customer.message || 'Keine weiteren Wünsche angegeben.'
           }}
         </p>
-        <h3>Gewünschte Produkte</h3>
+        <ng-container *ngIf="row.content.catering as c">
+          <h3>Gewünschte Gerichte</h3>
+          <section *ngFor="let group of c.selections" class="catering-group">
+            <h4>{{ group.title }}</h4>
+            <ul>
+              <li *ngFor="let item of group.items">
+                <img *ngIf="item.image" [src]="item.image" alt="" />
+                <span
+                  ><strong>{{ item.name }}</strong
+                  ><small *ngIf="item.description">{{ item.description }}</small></span
+                >
+              </li>
+            </ul>
+          </section>
+          <p class="hint">
+            Mengen und Preise richten sich nach der Personenzahl. Über „Als
+            Angebot übernehmen“ entsteht ein Angebotsentwurf mit allen
+            Gerichten.
+          </p>
+        </ng-container>
+        <h3 *ngIf="row.content.items.length">Gewünschte Produkte</h3>
         <article *ngFor="let item of row.content.items">
           <img *ngIf="item.image" [src]="item.image" alt="" />
           <div>
@@ -113,7 +170,7 @@ import { InquiryRevision } from '../../models/inquiry';
             >
           </div>
         </article>
-        <p class="hint">
+        <p class="hint" *ngIf="row.content.items.length">
           Wunschmengen und Katalogpreise sind noch kein verbindliches Angebot.
           Gewichte, Lieferung und Konditionen mit dem Kunden abstimmen.
         </p>
@@ -279,6 +336,53 @@ import { InquiryRevision } from '../../models/inquiry';
         font-size: 12px;
         line-height: 1.6;
       }
+      .detail-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+        gap: 10px;
+      }
+      .type {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 2px 6px;
+        border-radius: 3px;
+        background: #e8eddf;
+        margin-right: 4px;
+      }
+      .type.catering {
+        background: #1f5c50;
+        color: #fff;
+      }
+      .catering-group h4 {
+        margin: 18px 0 6px;
+        font-size: 15px;
+      }
+      .catering-group ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .catering-group li {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #e4e8dc;
+        font-size: 14px;
+      }
+      .catering-group li img {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 50%;
+      }
+      .catering-group small {
+        display: block;
+        font-size: 12px;
+        color: #727967;
+      }
       .badge {
         font-size: 11px;
         background: #e8eddf;
@@ -346,6 +450,19 @@ export class InquiriesComponent implements OnChanges {
   selected: InquiryRevision | null = null;
   search = '';
   filter = '';
+  typeFilter = '';
+  readonly serviceLabels: Record<string, string> = cateringServiceLabels;
+  @Output() createOffer = new EventEmitter<Inquiry>();
+  isCatering(inquiry: Inquiry) {
+    return inquiry.type === 'catering';
+  }
+  positions(inquiry: Inquiry) {
+    const n = inquiry.catering
+      ? inquiry.catering.selections.reduce((sum, g) => sum + g.items.length, 0)
+      : inquiry.items.length;
+    return `${n} ${inquiry.catering ? 'Gerichte' : 'Positionen'}` +
+      (inquiry.guests ? ` · ${inquiry.guests} Pers.` : '');
+  }
   busy = false;
   error = '';
   notice = '';
@@ -362,6 +479,8 @@ export class InquiriesComponent implements OnChanges {
     return this.items.filter(
       (r) =>
         (!this.filter || r.content.status === this.filter) &&
+        (!this.typeFilter ||
+          (r.content.type ?? 'offer') === this.typeFilter) &&
         [r.content.id, r.content.customer.name, r.content.customer.email]
           .join(' ')
           .toLocaleLowerCase('de')

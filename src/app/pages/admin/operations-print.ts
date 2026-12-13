@@ -47,6 +47,39 @@ export function printShell(
   @page{size:${pageSize};margin:${margin}mm}@media print{body{background:white}.controls{display:none}.paper{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.paper+.paper{break-before:page}h1,h2{break-after:avoid}a{color:inherit;text-decoration:none}}
   </style></head><body><div class="controls"><button id="print" disabled>Drucken / als PDF speichern</button><span id="print-status">Druckvorschau wird vorbereitet …</span></div>${content}</body></html>`;
 }
+/** Smallest text scale used to fit a label before it counts as overflowing. */
+const MIN_LABEL_FIT = 0.6;
+/**
+ * Shrinks each label's text (via the --fit CSS variable) to the largest scale
+ * that fits its fixed size. Returns how many labels still overflow at the minimum.
+ */
+export function fitLabels(doc: Document): number {
+  const overflows = (el: HTMLElement) =>
+    el.scrollHeight > el.clientHeight + 1 ||
+    el.scrollWidth > el.clientWidth + 1;
+  let failed = 0;
+  for (const el of doc.querySelectorAll<HTMLElement>('.label')) {
+    el.style.setProperty('--fit', '1');
+    if (!overflows(el)) continue;
+    // Binary search the largest scale in [MIN_LABEL_FIT, 1] that fits.
+    let lo = MIN_LABEL_FIT;
+    let hi = 1;
+    el.style.setProperty('--fit', String(lo));
+    if (overflows(el)) {
+      el.classList.add('too-long');
+      failed++;
+      continue;
+    }
+    while (hi - lo > 0.01) {
+      const mid = (lo + hi) / 2;
+      el.style.setProperty('--fit', String(mid));
+      if (overflows(el)) hi = mid;
+      else lo = mid;
+    }
+    el.style.setProperty('--fit', lo.toFixed(3));
+  }
+  return failed;
+}
 export function openPrintPreview(html: string): void {
   const preview = window.open('', '_blank');
   if (!preview)
@@ -67,13 +100,7 @@ export function openPrintPreview(html: string): void {
       ),
     );
     await preview.document.fonts.ready;
-    const overflow = [
-      ...preview.document.querySelectorAll<HTMLElement>('.label'),
-    ].some(
-      (el) =>
-        el.scrollHeight > el.clientHeight + 1 ||
-        el.scrollWidth > el.clientWidth + 1,
-    );
+    const overflow = fitLabels(preview.document);
     const failedImage = [...preview.document.images].some(
       (img) => !img.naturalWidth,
     );
@@ -81,9 +108,9 @@ export function openPrintPreview(html: string): void {
       'print',
     ) as HTMLButtonElement;
     const status = preview.document.getElementById('print-status')!;
-    button.disabled = overflow || failedImage;
+    button.disabled = overflow > 0 || failedImage;
     status.textContent = overflow
-      ? 'Text passt nicht auf das Etikett. Bitte Maße vergrößern oder Text kürzen.'
+      ? `${overflow} Etikett(en) zu klein – rot markiert. Bitte Maße vergrößern oder Text kürzen.`
       : failedImage
         ? 'Ein Bild konnte nicht geladen werden. Bitte die Vorschau erneut öffnen.'
         : 'Maßstab 100 % · Kopf- und Fußzeilen ausschalten · Papierformat wie in der Vorschau wählen';
@@ -160,10 +187,11 @@ export function labelsDocument(
     `
     .paper{padding:${m}mm;${settings.paper === 'single' ? `width:${w}mm;min-height:${h}mm;` : ''}}
     .label-sheet{display:grid;grid-template-columns:repeat(${cols},${w}mm);gap:${g}mm;align-content:start}
-    .label{width:${w}mm;height:${h}mm;border:.2mm solid #929d94;padding:3mm;color:#17291e;font-size:9pt;line-height:1.25;overflow:hidden;break-inside:avoid;overflow-wrap:anywhere}
-    .label header{display:flex;gap:2mm;align-items:center;margin-bottom:2mm}.label h2{font-size:12pt;line-height:1.15;margin:0 0 1mm}.label p{margin:0 0 1mm}.logo{width:13mm;height:10mm}.price{font-size:20pt;font-weight:700;margin:1mm 0}.price small{font-size:9pt;font-weight:400}.detail-text,.producer,.base{font-size:8pt}.product-photo{float:left;width:24mm;height:25mm;margin:0 3mm 2mm 0}.counter h2{font-size:14pt}.counter .price{font-size:24pt}.detail header{border-bottom:.5mm solid #334e3c;padding-bottom:2mm}.producer{margin-top:2mm!important;color:#58675f}
-    .package header{margin-bottom:1mm}.package .producer{margin-top:1mm!important}
-    @media print{.paper{padding:0;min-height:0}.label{border-color:#bbb}}
+    .label{--fit:1;width:${w}mm;height:${h}mm;border:.2mm solid #929d94;padding:calc(3mm*var(--fit));color:#17291e;font-size:calc(9pt*var(--fit));line-height:1.2;overflow:hidden;break-inside:avoid;overflow-wrap:anywhere}
+    .label header{display:flex;gap:2mm;align-items:center;margin-bottom:calc(2mm*var(--fit))}.label header>div{min-width:0}.label h2{font-size:calc(12pt*var(--fit));line-height:1.15;margin:0 0 calc(1mm*var(--fit))}.label p{margin:0 0 calc(1mm*var(--fit))}.logo{flex:none;width:calc(13mm*var(--fit));height:calc(10mm*var(--fit))}.price{font-size:calc(20pt*var(--fit));font-weight:700;line-height:1.1;margin:calc(1mm*var(--fit)) 0}.price small{font-size:calc(9pt*var(--fit));font-weight:400}.detail-text,.producer,.base{font-size:calc(8pt*var(--fit))}.product-photo{float:left;width:calc(24mm*var(--fit));height:calc(25mm*var(--fit));margin:0 3mm 2mm 0}.counter h2{font-size:calc(14pt*var(--fit))}.counter .price{font-size:calc(24pt*var(--fit))}.detail header{border-bottom:.5mm solid #334e3c;padding-bottom:calc(2mm*var(--fit))}.producer{margin-top:calc(2mm*var(--fit))!important;color:#58675f}
+    .package header{margin-bottom:calc(1mm*var(--fit))}.package .producer{margin-top:calc(1mm*var(--fit))!important}
+    .label.too-long{outline:.6mm solid #c0392b;outline-offset:-.6mm}
+    @media print{.paper{padding:0;min-height:0}.label{border-color:#bbb}.label.too-long{outline:none}}
   `,
     settings.paper === 'single' ? `${w}mm ${h}mm` : 'A4',
     settings.paper === 'single' ? 0 : m,

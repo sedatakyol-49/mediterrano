@@ -1,5 +1,6 @@
 import initialContent from '../../data/initial-content.json';
 import { InquiriesComponent } from './inquiries.component';
+import { Inquiry } from '../../models/inquiry';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -14,6 +15,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AdminApiService } from '../../services/admin-api.service';
 import { OperationsComponent } from './operations.component';
 import {
+  CateringGroup,
+  CateringItem,
   Category,
   ContentPage,
   MediaItem,
@@ -32,6 +35,7 @@ import {
 export class AdminComponent implements OnInit {
   private readonly api = inject(AdminApiService);
   @ViewChild('picker') picker!: ElementRef<HTMLDialogElement>;
+  @ViewChild('operations') operations?: OperationsComponent;
   @ViewChild('confirmationDialog')
   confirmationDialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('productEditorDialog')
@@ -64,7 +68,7 @@ export class AdminComponent implements OnInit {
     confirmLabel: 'Bestätigen',
     tone: 'primary' as 'primary' | 'danger',
   };
-  private imageProduct: Product | null = null;
+  private imageProduct: { image: string; imageAlt?: string } | null = null;
   private imagePage: ContentPage | null = null;
   private imageSetting = '';
   private confirmationResolver: ((confirmed: boolean) => void) | null = null;
@@ -72,6 +76,7 @@ export class AdminComponent implements OnInit {
   readonly tabs = [
     { id: 'products', title: 'Produkte' },
     { id: 'categories', title: 'Kategorien' },
+    { id: 'catering', title: 'Catering-Menü' },
     { id: 'media', title: 'Bilder' },
     { id: 'labels', title: 'Etiketten & Druck' },
     { id: 'offers', title: 'Angebote' },
@@ -324,6 +329,17 @@ export class AdminComponent implements OnInit {
     this.selectedProduct = product;
     this.openProductEditor();
   }
+  /** Opens the offers tab with a draft prefilled from a customer inquiry. */
+  offerFromInquiry(inquiry: Inquiry): void {
+    if (this.operationsDirty) {
+      this.selectTab('offers');
+      this.error =
+        'Bitte zuerst die ungespeicherten Betriebsdaten speichern, dann die Anfrage erneut übernehmen.';
+      return;
+    }
+    this.selectTab('offers');
+    void this.operations?.offerFromInquiry(inquiry);
+  }
   selectTab(id: string): void {
     if (id !== 'products') this.closeProductEditor();
     this.tab = id;
@@ -394,6 +410,80 @@ export class AdminComponent implements OnInit {
     );
     this.dirty = true;
   }
+  cateringItems(group: CateringGroup): CateringItem[] {
+    return this.content?.catering.items.filter((i) => i.groupId === group.id) ?? [];
+  }
+  addCateringGroup(): void {
+    this.content?.catering.groups.push({
+      id: 'catering-' + crypto.randomUUID(),
+      title: 'Neue Gruppe',
+      description: '',
+      image: '',
+      maxChoices: 0,
+      visible: true,
+    });
+    this.dirty = true;
+  }
+  addCateringItem(group: CateringGroup): void {
+    this.content?.catering.items.push({
+      id: 'dish-' + crypto.randomUUID(),
+      groupId: group.id,
+      name: 'Neues Gericht',
+      description: '',
+      image: '',
+      imageAlt: '',
+      visible: true,
+    });
+    this.dirty = true;
+  }
+  /** Moves a dish within its own group, skipping dishes of other groups. */
+  moveCateringItem(item: CateringItem, offset: number): void {
+    const items = this.content?.catering.items;
+    if (!items) return;
+    const siblings = items.filter((i) => i.groupId === item.groupId);
+    const target = siblings[siblings.indexOf(item) + offset];
+    if (!target) return;
+    const a = items.indexOf(item);
+    const b = items.indexOf(target);
+    [items[a], items[b]] = [items[b], items[a]];
+    this.dirty = true;
+  }
+  async removeCateringGroup(group: CateringGroup): Promise<void> {
+    if (this.cateringItems(group).length) {
+      this.error = 'Bitte zuerst die Gerichte dieser Gruppe entfernen.';
+      return;
+    }
+    if (
+      !this.content ||
+      !(await this.askConfirmation({
+        title: 'Gruppe entfernen?',
+        message: `„${group.title}“ wird aus dem Entwurf entfernt.`,
+        confirmLabel: 'Gruppe entfernen',
+        tone: 'danger',
+      }))
+    )
+      return;
+    this.content.catering.groups = this.content.catering.groups.filter(
+      (g) => g.id !== group.id,
+    );
+    this.dirty = true;
+  }
+  async removeCateringItem(item: CateringItem): Promise<void> {
+    if (
+      !this.content ||
+      !(await this.askConfirmation({
+        title: 'Gericht entfernen?',
+        message: `„${item.name}“ wird aus dem Catering-Menü des Entwurfs entfernt.`,
+        confirmLabel: 'Gericht entfernen',
+        tone: 'danger',
+      }))
+    )
+      return;
+    this.content.catering.items = this.content.catering.items.filter(
+      (i) => i.id !== item.id,
+    );
+    this.dirty = true;
+  }
   move<T>(items: T[], item: T, offset: number): void {
     const index = items.indexOf(item);
     const target = index + offset;
@@ -406,7 +496,7 @@ export class AdminComponent implements OnInit {
       value === null ? null : Math.round(Number(value) * 100);
     this.dirty = true;
   }
-  chooseProductImage(product: Product): void {
+  chooseProductImage(product: { image: string; imageAlt?: string }): void {
     this.imageProduct = product;
     this.imagePage = null;
     this.imageSetting = '';
@@ -442,7 +532,8 @@ export class AdminComponent implements OnInit {
   selectImage(image: MediaItem): void {
     if (this.imageProduct) {
       this.imageProduct.image = image.path;
-      this.imageProduct.imageAlt = image.alt;
+      if ('imageAlt' in this.imageProduct)
+        this.imageProduct.imageAlt = image.alt;
     }
     if (this.imageSetting && this.content)
       this.content.settings[this.imageSetting] = image.path;
@@ -515,6 +606,7 @@ export class AdminComponent implements OnInit {
       this.productEditorDialog.nativeElement.close();
     this.selectedProduct = null;
     this.content!.settings['whatsappNumber'] ??= initialContent.settings.whatsappNumber;
+    this.content!.catering ??= structuredClone(initialContent.catering);
     this.selectedPage = draft.content.pages[0];
     this.dirty = false;
   }

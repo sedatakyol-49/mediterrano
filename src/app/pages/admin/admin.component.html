@@ -62,8 +62,10 @@
           [hidden]="tab !== 'inquiries'"
           [active]="tab === 'inquiries'"
           (dirtyChange)="inquiriesDirty = $event"
+          (createOffer)="offerFromInquiry($event)"
         ></app-inquiries>
         <app-operations
+          #operations
           [tab]="tab"
           [site]="content"
           [media]="media"
@@ -272,6 +274,126 @@
                 ↓ Nach unten</button
               ><button class="danger" (click)="removeCategory(category)">
                 Entfernen
+              </button>
+            </div>
+          </fieldset>
+        </section>
+        <section *ngIf="tab === 'catering'" class="catering-admin">
+          <div class="heading">
+            <div>
+              <h1>Catering-Menü</h1>
+              <p>
+                Gerichte für die Seite
+                <a href="/catering-anfragen" target="_blank">Catering anfragen</a>.
+                Änderungen werden nach „Veröffentlichen“ sichtbar.
+              </p>
+            </div>
+            <button (click)="addCateringGroup()" [disabled]="busy">
+              + Gruppe hinzufügen
+            </button>
+          </div>
+          <fieldset
+            [disabled]="busy"
+            class="category-editor"
+            (input)="dirty = true"
+            (change)="dirty = true"
+          >
+            <label
+              >Einleitungstext<textarea
+                [(ngModel)]="content.catering.intro"
+                rows="3"
+                maxlength="4000"
+              ></textarea>
+            </label>
+          </fieldset>
+          <fieldset
+            [disabled]="busy"
+            class="category-editor catering-group"
+            *ngFor="let group of content.catering.groups"
+            (input)="dirty = true"
+            (change)="dirty = true"
+          >
+            <div class="two-columns">
+              <label
+                >Gruppe<input
+                  [(ngModel)]="group.title"
+                  maxlength="200"
+                  required /></label
+              ><label
+                >Max. Auswahl (0 = unbegrenzt)<input
+                  type="number"
+                  min="0"
+                  max="50"
+                  step="1"
+                  [(ngModel)]="group.maxChoices"
+              /></label>
+            </div>
+            <label
+              >Beschreibung<textarea
+                [(ngModel)]="group.description"
+                rows="2"
+                maxlength="2000"
+              ></textarea>
+            </label>
+            <div class="catering-image">
+              <img *ngIf="group.image" [src]="group.image" alt="" />
+              <button (click)="chooseProductImage(group)">
+                {{ group.image ? "Gruppenbild ändern" : "Gruppenbild wählen" }}</button
+              ><button
+                *ngIf="group.image"
+                (click)="group.image = ''; dirty = true"
+              >
+                Bild entfernen
+              </button>
+            </div>
+            <label class="check"
+              ><input type="checkbox" [(ngModel)]="group.visible" />Gruppe
+              anzeigen</label
+            >
+            <div class="catering-items">
+              <div class="catering-item" *ngFor="let item of cateringItems(group)">
+                <img *ngIf="item.image" [src]="item.image" alt="" />
+                <div class="catering-item__fields">
+                  <input
+                    [(ngModel)]="item.name"
+                    maxlength="200"
+                    required
+                    aria-label="Name des Gerichts"
+                  /><textarea
+                    [(ngModel)]="item.description"
+                    rows="2"
+                    maxlength="2000"
+                    placeholder="Beschreibung (optional)"
+                    aria-label="Beschreibung des Gerichts"
+                  ></textarea>
+                  <div class="actions">
+                    <label class="check"
+                      ><input type="checkbox" [(ngModel)]="item.visible" />Sichtbar</label
+                    ><button (click)="chooseProductImage(item)">Bild</button
+                    ><button
+                      *ngIf="item.image"
+                      (click)="item.image = ''; item.imageAlt = ''; dirty = true"
+                    >
+                      Bild entfernen</button
+                    ><button (click)="moveCateringItem(item, -1)" aria-label="Nach oben">
+                      ↑</button
+                    ><button (click)="moveCateringItem(item, 1)" aria-label="Nach unten">
+                      ↓</button
+                    ><button class="danger" (click)="removeCateringItem(item)">
+                      Entfernen
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button (click)="addCateringItem(group)">+ Gericht hinzufügen</button>
+            </div>
+            <div class="actions">
+              <button (click)="move(content.catering.groups, group, -1)">
+                ↑ Gruppe nach oben</button
+              ><button (click)="move(content.catering.groups, group, 1)">
+                ↓ Gruppe nach unten</button
+              ><button class="danger" (click)="removeCateringGroup(group)">
+                Gruppe entfernen
               </button>
             </div>
           </fieldset>

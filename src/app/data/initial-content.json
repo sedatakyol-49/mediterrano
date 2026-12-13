@@ -944,5 +944,383 @@
       "description": "Allgemeine Geschäftsbedingungen.",
       "body": "<section class=\"page-hero\">\n  <h1>Allgemeine Geschaeftsbedingungen</h1>\n  <p>Hinweise fuer Verkauf vor Ort, Vorbestellungen und Reservierungen</p>\n</section>\n\n<section class=\"container\">\n  <div class=\"content\">\n    <h2>§ 1 Geltungsbereich</h2>\n    <p>\n      Diese Allgemeinen Geschaeftsbedingungen gelten fuer den Verkauf von Waren sowie fuer\n      Vorbestellungen, Reservierungen und sonstige Leistungen von Mediterrano - Feinkost & Cafe\n      in Emmendingen.\n    </p>\n\n    <h2>§ 2 Angebot und Vertragsschluss</h2>\n    <p>\n      Die auf dieser Website gezeigten Produkte dienen zur Information ueber unser Sortiment.\n      Sie stellen kein verbindliches Online-Kaufangebot dar. Ein Vertrag kommt erst durch\n      Kauf im Geschaeft, durch eine bestaetigte Vorbestellung oder durch eine individuell\n      abgestimmte Anfrage zustande.\n    </p>\n\n    <h2>§ 3 Preise und Zahlung</h2>\n    <p>\n      Alle angegebenen Preise verstehen sich inklusive gesetzlicher Umsatzsteuer. Preise koennen\n      je nach Tagesangebot, Gewicht oder individueller Zusammenstellung variieren.\n    </p>\n    <p>\n      Die Zahlung erfolgt in der Regel bar oder per EC-Karte. Andere Zahlungsarten koennen im\n      Einzelfall vereinbart werden.\n    </p>\n\n    <h2>§ 4 Vorbestellungen und Reservierungen</h2>\n    <p>\n      Vorbestellungen, Platten, Geschenkzusammenstellungen oder Reservierungen werden individuell\n      abgestimmt. Bitte holen Sie bestellte Waren zum vereinbarten Termin moeglichst puenktlich ab.\n      Falls sich etwas aendert, bitten wir um rechtzeitige Rueckmeldung.\n    </p>\n\n    <h2>§ 5 Verfuegbarkeit und Aenderungen</h2>\n    <p>\n      Unser Sortiment ist teilweise frisch, saisonal und tagesabhaengig. Daher kann es vorkommen,\n      dass einzelne Produkte kurzfristig nicht verfuegbar sind oder durch gleichwertige Alternativen\n      ersetzt werden.\n    </p>\n\n    <h2>§ 6 Gewaehrleistung</h2>\n    <p>\n      Es gelten die gesetzlichen Gewaehrleistungsrechte. Bei Lebensmitteln ist ein Umtausch aus\n      hygienischen Gruenden ausgeschlossen, es sei denn, die Ware weist nachweislich einen Mangel auf.\n    </p>\n\n    <h2>§ 7 Haftung</h2>\n    <p>\n      Wir haften nach den gesetzlichen Vorschriften fuer Vorsatz, grobe Fahrlaessigkeit sowie bei\n      Verletzung von Leben, Koerper und Gesundheit. Im Uebrigen haften wir nur fuer die Verletzung\n      wesentlicher Pflichten, soweit dies gesetzlich vorgesehen ist.\n    </p>\n\n    <h2>§ 8 Schlussbestimmungen</h2>\n    <p>\n      Es gilt deutsches Recht. Sollten einzelne Bestimmungen dieser AGB ganz oder teilweise unwirksam\n      sein, bleibt die Wirksamkeit der uebrigen Bestimmungen unberuehrt.\n    </p>\n\n    <p><strong>Stand: April 2026</strong></p>\n  </div>\n</section>\n"
     }
-  ]
+  ],
+  "catering": {
+    "intro": "Hausgemachte mediterrane Spezialitäten mit Liebe zubereitet – frisch, vielfältig und perfekt für jede Feier. Ob Antipasti, Fingerfood oder warme Hausmannskost: Wir bringen Genuss wie bei Familie direkt auf Ihren Tisch.",
+    "groups": [
+      {
+        "id": "antipasti-platte",
+        "title": "Antipasti-Platte",
+        "description": "Unsere reichhaltige Antipasti-Platte mit 3 Aufstrichen nach Wahl in der Mitte, umgeben von feinen, hausgemachten Antipasti. Gerne stellen Sie Ihre Platte individuell zusammen – oder Sie überlassen uns die Auswahl.",
+        "image": "",
+        "maxChoices": 0,
+        "visible": true
+      },
+      {
+        "id": "aufstriche",
+        "title": "Aufstriche zur Auswahl",
+        "description": "Für die Antipasti-Platte: bis zu 3 hausgemachte Aufstriche nach Wahl.",
+        "image": "assets/mediterrano-gallery/mediterrano-028.jpeg",
+        "maxChoices": 3,
+        "visible": true
+      },
+      {
+        "id": "antipasti",
+        "title": "Antipasti zur Auswahl",
+        "description": "Feine, hausgemachte Antipasti für Ihre Platte.",
+        "image": "",
+        "maxChoices": 0,
+        "visible": true
+      },
+      {
+        "id": "fingerfood",
+        "title": "Fingerfood & Apéro",
+        "description": "Perfekt für Feiern, Firmenveranstaltungen oder gemütliche Runden.",
+        "image": "",
+        "maxChoices": 0,
+        "visible": true
+      },
+      {
+        "id": "warm",
+        "title": "Warme Spezialitäten",
+        "description": "Hausmannskost wie bei Mama – frisch gekocht, herzhaft gewürzt und mit hochwertigen Zutaten zubereitet.",
+        "image": "",
+        "maxChoices": 0,
+        "visible": true
+      },
+      {
+        "id": "beilagen",
+        "title": "Beilagen & Extras",
+        "description": "Unsere Beilagen ergänzen jedes Gericht perfekt.",
+        "image": "",
+        "maxChoices": 0,
+        "visible": true
+      },
+      {
+        "id": "dessert",
+        "title": "Dessert",
+        "description": "Zum süßen Abschluss.",
+        "image": "",
+        "maxChoices": 0,
+        "visible": true
+      }
+    ],
+    "items": [
+      {
+        "id": "cat-antipasti-platte-antipasti-platte",
+        "groupId": "antipasti-platte",
+        "name": "Antipasti-Platte",
+        "description": "Mit 3 Aufstrichen nach Wahl und feinen, hausgemachten Antipasti.",
+        "image": "assets/mediterrano-gallery/mediterrano-002.jpeg",
+        "imageAlt": "Antipasti-Platte",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-auberginencreme",
+        "groupId": "aufstriche",
+        "name": "Auberginencreme",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-curry-dattel-ingwercreme",
+        "groupId": "aufstriche",
+        "name": "Curry-Dattel-Ingwercreme",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-chili-fetacreme",
+        "groupId": "aufstriche",
+        "name": "Chili-Fetacreme",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-gartenkrautercreme",
+        "groupId": "aufstriche",
+        "name": "Gartenkräutercreme",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-feta-tomatencreme",
+        "groupId": "aufstriche",
+        "name": "Feta-Tomatencreme",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-kalamata-olivencreme",
+        "groupId": "aufstriche",
+        "name": "Kalamata-Olivencreme",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-aufstriche-turkische-creme-mit-anatolischen-gewurzen",
+        "groupId": "aufstriche",
+        "name": "Türkische Creme mit anatolischen Gewürzen",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-mozzarellakugeln",
+        "groupId": "antipasti",
+        "name": "Mozzarellakugeln",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-fetasalat",
+        "groupId": "antipasti",
+        "name": "Fetasalat",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-gefullte-paprika",
+        "groupId": "antipasti",
+        "name": "Gefüllte Paprika",
+        "description": "",
+        "image": "assets/mediterrano-gallery/mediterrano-043.jpeg",
+        "imageAlt": "Gefüllte Paprika",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-olivensalat",
+        "groupId": "antipasti",
+        "name": "Olivensalat",
+        "description": "",
+        "image": "assets/mediterrano-gallery/mediterrano-040.jpeg",
+        "imageAlt": "Olivensalat",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-getrocknete-tomaten",
+        "groupId": "antipasti",
+        "name": "Getrocknete Tomaten",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-gegrillte-champignons",
+        "groupId": "antipasti",
+        "name": "Gegrillte Champignons",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-gegrillte-auberginen",
+        "groupId": "antipasti",
+        "name": "Gegrillte Auberginen",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-gegrillte-zucchini",
+        "groupId": "antipasti",
+        "name": "Gegrillte Zucchini",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-antipasti-weinblatter",
+        "groupId": "antipasti",
+        "name": "Weinblätter",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-fingerfood-antipasti-spiesse",
+        "groupId": "fingerfood",
+        "name": "Antipasti-Spieße",
+        "description": "Mit Mozzarellakugeln, Oliven, gefüllten Paprika, getrockneten Tomaten, gegrillten Champignons und Feta.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-fingerfood-borek",
+        "groupId": "fingerfood",
+        "name": "Börek",
+        "description": "Knusprige Teigröllchen, wahlweise gefüllt mit Spinat, Hackfleisch, Kartoffeln oder Käse.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-corba",
+        "groupId": "warm",
+        "name": "Çorba",
+        "description": "Türkische Linsensuppe – herzhaft, wärmend und traditionell zubereitet.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-orman-kebap",
+        "groupId": "warm",
+        "name": "Orman Kebap",
+        "description": "Deftiger Eintopf mit zartem Fleisch, Kartoffeln, Karotten und Erbsen.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-karniyarik",
+        "groupId": "warm",
+        "name": "Karnıyarık",
+        "description": "Gefüllte Auberginen mit würziger Hackfleischfüllung.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-kofte",
+        "groupId": "warm",
+        "name": "Köfte",
+        "description": "Hausgemachte Hackfleischbällchen nach traditionellem Rezept.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-kofte-patates",
+        "groupId": "warm",
+        "name": "Köfte Patates",
+        "description": "Köfte mit Kartoffeln – ein echtes Wohlfühlgericht.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-imam-bayildi",
+        "groupId": "warm",
+        "name": "İmam Bayıldı",
+        "description": "Geschmorte Auberginen mit Tomaten, Zwiebeln und Olivenöl (vegetarisch/vegan).",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-et-sote",
+        "groupId": "warm",
+        "name": "Et Sote",
+        "description": "Zartes Fleisch aus der Pfanne mit Gemüse in aromatischer Sauce.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-hahnchenbrustfilet",
+        "groupId": "warm",
+        "name": "Hähnchenbrustfilet",
+        "description": "Hähnchenbrustfilet mit Champignons in cremiger Rahmsauce.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-warm-ofengemuse",
+        "groupId": "warm",
+        "name": "Ofengemüse",
+        "description": "Frisches, saisonales Gemüse aus dem Ofen – einfach und lecker.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-beilagen-reis",
+        "groupId": "beilagen",
+        "name": "Reis",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-beilagen-bulgur",
+        "groupId": "beilagen",
+        "name": "Bulgur",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-beilagen-falafel",
+        "groupId": "beilagen",
+        "name": "Falafel",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-beilagen-sarma",
+        "groupId": "beilagen",
+        "name": "Sarma",
+        "description": "Gefüllte Weinblätter mit Reis.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-beilagen-frischer-salat",
+        "groupId": "beilagen",
+        "name": "Frischer Salat",
+        "description": "",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-beilagen-tzatziki",
+        "groupId": "beilagen",
+        "name": "Tzatziki",
+        "description": "Joghurt mit Gurke & Knoblauch.",
+        "image": "",
+        "imageAlt": "",
+        "visible": true
+      },
+      {
+        "id": "cat-dessert-baklava",
+        "groupId": "dessert",
+        "name": "Baklava",
+        "description": "Süße Spezialität zum Abschluss – hausgemacht, knusprig und unwiderstehlich lecker.",
+        "image": "assets/mediterrano-gallery/mediterrano-066.jpeg",
+        "imageAlt": "Baklava",
+        "visible": true
+      }
+    ]
+  }
 }
