@@ -252,6 +252,27 @@ try {
   assert.equal((await request('media', { method: 'DELETE', body: { id: uploadedId } })).status, 409, 'Published image stays protected even after removal from draft');
   assert.equal(published.products[0].priceCents, 1625);
   assert.equal(published.settings.heroTitle, changed.settings.heroTitle);
+  assert.equal(published.navigation["angebot-anfragen"], true, "Pages default to on");
+  // Switched-off request pages are hidden publicly and refuse submissions.
+  {
+    const current = (await request("draft")).data;
+    const hidden = structuredClone(current.content);
+    hidden.navigation = { ...hidden.navigation, "angebot-anfragen": false, "catering-anfragen": false };
+    const saved = await request("draft", { method: "PUT", body: { content: hidden, revision: current.revision } });
+    assert.equal(saved.status, 200);
+    const invalidNav = structuredClone(hidden);
+    invalidNav.navigation.kontakt = "no";
+    assert.equal((await request("draft", { method: "PUT", body: { content: invalidNav, revision: saved.data.revision } })).status, 422);
+    assert.equal((await request("publish", { method: "POST", body: { revision: saved.data.revision } })).status, 200);
+    const nav = (await request("content", { authenticated: false })).data.content.navigation;
+    assert.equal(nav["angebot-anfragen"], false);
+    assert.equal(nav.produkte, true);
+    for (const action of ["request-offer", "request-catering"]) {
+      const refused = await request(action, { method: "POST", body: { consent: true, requestKey: "0".repeat(32) } });
+      assert.equal(refused.status, 422);
+      assert.match(refused.data.message, /derzeit nicht möglich/);
+    }
+  }
   assert.ok(
     !published.products.some(
       (product) => product.categoryId === changed.categories[1].id,

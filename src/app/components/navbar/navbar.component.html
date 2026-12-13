@@ -18,12 +18,12 @@
     </a>
 
     <ul class="links desktop">
-      <li>
+      <li *ngIf="site.enabled('angebot-anfragen')">
         <a routerLink="/angebot-anfragen" routerLinkActive="active"
           >Angebot anfragen</a
         >
       </li>
-      <li>
+      <li *ngIf="site.enabled('catering-anfragen')">
         <a routerLink="/catering-anfragen" routerLinkActive="active"
           >Catering</a
         >
@@ -37,7 +37,7 @@
           >Start</a
         >
       </li>
-      <li>
+      <li *ngIf="site.enabled('produkte')">
         <a
           routerLink="/produkte"
           queryParamsHandling="preserve"
@@ -45,7 +45,7 @@
           >Speisekarte</a
         >
       </li>
-      <li>
+      <li *ngIf="site.enabled('ueber-uns')">
         <a
           routerLink="/ueber-uns"
           queryParamsHandling="preserve"
@@ -53,7 +53,7 @@
           >Über uns</a
         >
       </li>
-      <li>
+      <li *ngIf="site.enabled('kontakt')">
         <a
           routerLink="/kontakt"
           queryParamsHandling="preserve"
@@ -92,12 +92,14 @@
   >
     <div class="mobile-menu__panel" (click)="$event.stopPropagation()">
       <a
+        *ngIf="site.enabled('angebot-anfragen')"
         routerLink="/angebot-anfragen"
         (click)="close()"
         routerLinkActive="active"
         >Angebot anfragen</a
       >
       <a
+        *ngIf="site.enabled('catering-anfragen')"
         routerLink="/catering-anfragen"
         (click)="close()"
         routerLinkActive="active"
@@ -112,6 +114,7 @@
         >Start</a
       >
       <a
+        *ngIf="site.enabled('produkte')"
         routerLink="/produkte"
         queryParamsHandling="preserve"
         (click)="close()"
@@ -119,6 +122,7 @@
         >Speisekarte</a
       >
       <a
+        *ngIf="site.enabled('ueber-uns')"
         routerLink="/ueber-uns"
         queryParamsHandling="preserve"
         (click)="close()"
@@ -126,6 +130,7 @@
         >Über uns</a
       >
       <a
+        *ngIf="site.enabled('kontakt')"
         routerLink="/kontakt"
         queryParamsHandling="preserve"
         (click)="close()"

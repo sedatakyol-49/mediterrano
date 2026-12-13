@@ -1322,5 +1322,12 @@
         "visible": true
       }
     ]
+  },
+  "navigation": {
+    "angebot-anfragen": true,
+    "catering-anfragen": true,
+    "produkte": true,
+    "ueber-uns": true,
+    "kontakt": true
   }
 }

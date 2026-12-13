@@ -52,6 +52,7 @@ function storeInquiry(string $id, array $record): array {
 }
 
 function createInquiry(array $data): array {
+    if (!pageEnabled('angebot-anfragen')) throw new InvalidArgumentException('Angebotsanfragen sind derzeit nicht möglich. Bitte kontaktieren Sie uns direkt.');
     [$id, $exists] = inquiryKey($data);
     if ($exists) return ['id' => $id, 'success' => true];
     rateLimit('inquiry:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 5, 3600);
@@ -74,6 +75,7 @@ function createInquiry(array $data): array {
 }
 
 function createCateringInquiry(array $data): array {
+    if (!pageEnabled('catering-anfragen')) throw new InvalidArgumentException('Cateringanfragen sind derzeit nicht möglich. Bitte kontaktieren Sie uns direkt.');
     [$id, $exists] = inquiryKey($data);
     if ($exists) return ['id' => $id, 'success' => true];
     rateLimit('catering:' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 5, 3600);

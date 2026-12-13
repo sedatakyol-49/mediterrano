@@ -36,7 +36,9 @@
       WhatsApp öffnet eine vorbereitete Nachricht. Sie entscheiden selbst, ob
       Sie diese senden.
     </p>
-    <a routerLink="/produkte">Zurück zur Speisekarte</a>
+    <a *ngIf="site.enabled('produkte')" routerLink="/produkte"
+      >Zurück zur Speisekarte</a
+    >
   </section>
   <ng-template #editor>
     <button type="button" class="selection-jump" (click)="showSelection()">

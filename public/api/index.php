@@ -93,6 +93,7 @@ try {
         $draft = document('draft');
         // Drafts saved before the catering menu existed start from the seeded menu.
         $draft['content']['catering'] ??= defaultCatering();
+        $draft['content']['navigation'] = validateNavigation($draft['content']['navigation'] ?? null);
         respond($draft);
     }
     if ($action === 'draft' && $method === 'PUT') {

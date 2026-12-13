@@ -8,9 +8,9 @@
     </h1>
     <p class="hero-description">{{ settings()["heroText"] }}</p>
     <div class="hero-actions">
-      <a class="button" routerLink="/produkte" queryParamsHandling="preserve"
+      <a *ngIf="site.enabled('produkte')" class="button" routerLink="/produkte" queryParamsHandling="preserve"
         >Unsere Speisekarte ↗</a
-      ><a class="text-link" routerLink="/kontakt" queryParamsHandling="preserve"
+      ><a *ngIf="site.enabled('kontakt')" class="text-link" routerLink="/kontakt" queryParamsHandling="preserve"
         >Besuchen Sie uns</a
       >
     </div>
@@ -47,14 +47,14 @@
       <p class="eyebrow">{{ settings()["featuredEyebrow"] }}</p>
       <h2>{{ settings()["featuredTitle"] }}</h2>
     </div>
-    <a class="text-link" routerLink="/produkte" queryParamsHandling="preserve"
+    <a *ngIf="site.enabled('produkte')" class="text-link" routerLink="/produkte" queryParamsHandling="preserve"
       >Die ganze Speisekarte ↗</a
     >
   </div>
   <div class="food-grid">
     <a
       class="food-card"
-      routerLink="/produkte"
+      [routerLink]="site.enabled('produkte') ? '/produkte' : null"
       queryParamsHandling="preserve"
       [fragment]="item.categoryId"
       *ngFor="let item of favourites()"
@@ -95,6 +95,7 @@
         <span>{{ item.name }}</span><strong>{{ item.price }}</strong>
       </div>
       <a
+        *ngIf="site.enabled('produkte')"
         class="button button-light"
         routerLink="/produkte"
         queryParamsHandling="preserve"
@@ -113,6 +114,7 @@
     <div class="deli-intro">
       <p>{{ settings()["deliText"] }}</p>
       <a
+        *ngIf="site.enabled('produkte')"
         class="text-link"
         routerLink="/produkte"
         queryParamsHandling="preserve"
@@ -125,7 +127,7 @@
     <a
       *ngFor="let item of deliSelection()"
       class="deli-card"
-      routerLink="/produkte"
+      [routerLink]="site.enabled('produkte') ? '/produkte' : null"
       queryParamsHandling="preserve"
       [fragment]="item.categoryId"
       ><img
@@ -148,7 +150,7 @@
   </div>
   <div>
     <p class="multiline">{{ settings()["storyText"] }}</p>
-    <a class="text-link" routerLink="/ueber-uns" queryParamsHandling="preserve"
+    <a *ngIf="site.enabled('ueber-uns')" class="text-link" routerLink="/ueber-uns" queryParamsHandling="preserve"
       >Lernen Sie uns kennen ↗</a
     >
   </div>

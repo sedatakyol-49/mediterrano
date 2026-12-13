@@ -2,7 +2,12 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import initialContent from '../data/initial-content.json';
-import { ContentRevision, SiteContent, priceLabel } from '../models/content';
+import {
+  ContentRevision,
+  NavPageId,
+  SiteContent,
+  priceLabel,
+} from '../models/content';
 
 @Injectable({ providedIn: 'root' })
 export class ContentService {
@@ -48,6 +53,10 @@ export class ContentService {
         };
       }),
   );
+  /** Whether an administrator left this page switched on. */
+  enabled(id: NavPageId): boolean {
+    return this.content().navigation?.[id] !== false;
+  }
   /** Visible catering groups with their visible dishes, in menu order. */
   readonly cateringGroups = computed(() => {
     const menu = this.content().catering ?? initialContent.catering;

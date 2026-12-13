@@ -561,6 +561,26 @@
         </section>
         <section *ngIf="tab === 'pages'">
           <h1>Seiten & SEO</h1>
+          <fieldset [disabled]="busy" class="category-editor nav-switches">
+            <legend>Menü & Seiten</legend>
+            <p>
+              Ausgeschaltete Seiten verschwinden aus dem Menü und aus allen
+              Verweisen der Website. Ihre Adresse leitet zur Startseite weiter,
+              Anfrageformulare nehmen dann keine Anfragen an. Wirksam nach
+              „Veröffentlichen“.
+            </p>
+            <label class="switch" *ngFor="let page of navPages"
+              ><input
+                type="checkbox"
+                role="switch"
+                [checked]="content.navigation?.[page.id] !== false"
+                (change)="setPageEnabled(page.id, $any($event.target).checked)"
+              /><span>{{ page.title }}</span
+              ><small>{{
+                content.navigation?.[page.id] !== false ? "Aktiv" : "Ausgeblendet"
+              }}</small></label
+            >
+          </fieldset>
           <label
             >Seite auswählen<select [(ngModel)]="selectedPage">
               <option *ngFor="let page of content.pages" [ngValue]="page">

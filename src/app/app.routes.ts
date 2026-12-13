@@ -1,5 +1,14 @@
 import { ContentPageComponent } from './pages/content-page/content-page.component';
-import { Routes } from '@angular/router';
+import { CanMatchFn, Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { ContentService } from './services/content.service';
+import { NavPageId } from './models/content';
+
+/** Disabled pages don't match, so their URL falls through to the start page. */
+const enabled =
+  (id: NavPageId): CanMatchFn =>
+  () =>
+    inject(ContentService).enabled(id);
 import { HomeComponent } from './pages/home/home.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { ProductsComponent } from './pages/products/products.component';
@@ -7,6 +16,7 @@ import { ProductsComponent } from './pages/products/products.component';
 export const routes: Routes = [
   {
     path: 'angebot-anfragen',
+    canMatch: [enabled('angebot-anfragen')],
     loadComponent: () =>
       import('./pages/quote-request/quote-request.component').then(
         (m) => m.QuoteRequestComponent,
@@ -15,6 +25,7 @@ export const routes: Routes = [
   },
   {
     path: 'catering-anfragen',
+    canMatch: [enabled('catering-anfragen')],
     loadComponent: () =>
       import('./pages/catering-request/catering-request.component').then(
         (m) => m.CateringRequestComponent,
@@ -54,6 +65,7 @@ export const routes: Routes = [
   },
   {
     path: 'produkte',
+    canMatch: [enabled('produkte')],
     component: ProductsComponent,
     title: 'Produkte | Mediterrano Emmendingen',
     data: {
@@ -68,6 +80,7 @@ export const routes: Routes = [
   },
   {
     path: 'ueber-uns',
+    canMatch: [enabled('ueber-uns')],
     component: ContentPageComponent,
     title: 'Ueber Mediterrano in Emmendingen',
     data: {
@@ -83,6 +96,7 @@ export const routes: Routes = [
   },
   {
     path: 'kontakt',
+    canMatch: [enabled('kontakt')],
     component: ContactComponent,
     title: 'Kontakt & Anfahrt | Mediterrano Emmendingen',
     data: {

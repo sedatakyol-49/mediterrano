@@ -588,3 +588,67 @@ fieldset {
 .catering-item .check {
   margin: 0 8px 0 0;
 }
+
+.nav-switches legend {
+  font-weight: 700;
+  font-size: 17px;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.nav-switches p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #626858;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid #eceee6;
+  cursor: pointer;
+}
+.switch span {
+  flex: 1;
+}
+.switch small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #727967;
+}
+.switch input {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: #c6cdbf;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.switch input:checked {
+  background: #1f5c50;
+}
+.switch input:checked::after {
+  transform: translateX(18px);
+}
+.switch input:focus-visible {
+  outline: 2px solid #927953;
+  outline-offset: 2px;
+}

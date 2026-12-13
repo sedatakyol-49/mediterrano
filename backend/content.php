@@ -120,7 +120,29 @@ function validateContent(array $content): array
     if (!filter_var($settings['email'], FILTER_VALIDATE_EMAIL)) {
         throw new InvalidArgumentException('Ungültige E-Mail-Adresse.');
     }
-    return ['categories' => array_values($categories), 'products' => array_values($products), 'pages' => array_values($pages), 'settings' => $settings, 'catering' => validateCatering($content['catering'] ?? null)];
+    return ['categories' => array_values($categories), 'products' => array_values($products), 'pages' => array_values($pages), 'settings' => $settings, 'catering' => validateCatering($content['catering'] ?? null), 'navigation' => validateNavigation($content['navigation'] ?? null)];
+}
+
+/** Pages an administrator can switch off. The start page always stays reachable. */
+const NAVIGATION_PAGES = ['angebot-anfragen', 'catering-anfragen', 'produkte', 'ueber-uns', 'kontakt'];
+
+/** Returns on/off for every switchable page; missing entries (older content) count as on. */
+function validateNavigation(mixed $navigation): array
+{
+    $navigation ??= [];
+    if (!is_array($navigation)) { throw new InvalidArgumentException('Ungültige Menüeinstellungen.'); }
+    $result = [];
+    foreach (NAVIGATION_PAGES as $id) {
+        $value = $navigation[$id] ?? true;
+        if (!is_bool($value)) { throw new InvalidArgumentException('Ungültige Menüeinstellung: ' . $id); }
+        $result[$id] = $value;
+    }
+    return $result;
+}
+
+function pageEnabled(string $id): bool
+{
+    return validateNavigation(document('published')['content']['navigation'] ?? null)[$id];
 }
 
 /** The seeded catering menu, used for installations saved before catering existed. */
@@ -186,6 +208,7 @@ function publicCatering(array $content): array
 function publicContent(array $content): array
 {
     $content['catering'] = publicCatering($content);
+    $content['navigation'] = validateNavigation($content['navigation'] ?? null);
     $content['categories'] = array_values(array_filter($content['categories'], fn($row) => $row['visible']));
     $ids = array_column($content['categories'], 'id');
     $content['products'] = array_values(array_filter($content['products'], fn($row) => $row['visible'] && in_array($row['categoryId'], $ids, true)));

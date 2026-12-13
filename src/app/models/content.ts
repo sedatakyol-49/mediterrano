@@ -59,7 +59,24 @@ export interface SiteContent {
   settings: Record<string, string>;
   pages: ContentPage[];
   catering: CateringMenu;
+  /** On/off per switchable page; missing entries count as on. */
+  navigation?: Partial<Record<NavPageId, boolean>>;
 }
+
+export type NavPageId =
+  | 'angebot-anfragen'
+  | 'catering-anfragen'
+  | 'produkte'
+  | 'ueber-uns'
+  | 'kontakt';
+
+export const navPages: { id: NavPageId; title: string }[] = [
+  { id: 'angebot-anfragen', title: 'Angebot anfragen' },
+  { id: 'catering-anfragen', title: 'Catering anfragen' },
+  { id: 'produkte', title: 'Speisekarte' },
+  { id: 'ueber-uns', title: 'Über uns' },
+  { id: 'kontakt', title: 'Kontakt' },
+];
 
 export interface ContentRevision {
   revision: number;

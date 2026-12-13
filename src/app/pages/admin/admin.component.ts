@@ -20,8 +20,10 @@ import {
   Category,
   ContentPage,
   MediaItem,
+  NavPageId,
   Product,
   SiteContent,
+  navPages,
   priceLabel,
 } from '../../models/content';
 
@@ -73,6 +75,7 @@ export class AdminComponent implements OnInit {
   private imageSetting = '';
   private confirmationResolver: ((confirmed: boolean) => void) | null = null;
   readonly priceLabel = priceLabel;
+  readonly navPages = navPages;
   readonly tabs = [
     { id: 'products', title: 'Produkte' },
     { id: 'categories', title: 'Kategorien' },
@@ -339,6 +342,11 @@ export class AdminComponent implements OnInit {
     }
     this.selectTab('offers');
     void this.operations?.offerFromInquiry(inquiry);
+  }
+  setPageEnabled(id: NavPageId, enabled: boolean): void {
+    if (!this.content) return;
+    this.content.navigation = { ...this.content.navigation, [id]: enabled };
+    this.dirty = true;
   }
   selectTab(id: string): void {
     if (id !== 'products') this.closeProductEditor();
