@@ -485,12 +485,28 @@
             <div *ngFor="let key of settingKeys">
               <label
                 >{{ labels[key] || key
-                }}<ng-container *ngIf="!key.endsWith('Image')">
+                }}<ng-container *ngIf="key.endsWith('Url')">
+                  <input
+                    type="url"
+                    [(ngModel)]="content.settings[key]"
+                    maxlength="500"
+                    placeholder="https://…"
+                    inputmode="url"
+                    autocomplete="off" /></ng-container
+                ><ng-container
+                  *ngIf="!key.endsWith('Image') && !key.endsWith('Url')">
                   <textarea
                     [(ngModel)]="content.settings[key]"
                     rows="2"
                     maxlength="10000"
                   ></textarea></ng-container></label
+              ><a
+                class="social-test"
+                *ngIf="key.endsWith('Url') && content.settings[key]?.startsWith('https://')"
+                [href]="content.settings[key]"
+                target="_blank"
+                rel="noopener"
+                >Link testen ↗</a
               ><ng-container *ngIf="key.endsWith('Image')"
                 ><img
                   class="image-preview"
