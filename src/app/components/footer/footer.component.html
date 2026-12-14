@@ -1,7 +1,12 @@
 <footer class="footer">
+  <div class="footer__mark">
+    <span class="footer__sprig" aria-hidden="true"></span>
+    <p class="footer__name">{{ settings()["businessName"] }}</p>
+    <p class="footer__tagline">Feinkost · Salat · Saftbar · Hausgemacht</p>
+  </div>
   <div class="footer__content">
     <div class="footer__section">
-      <h3>{{ settings()["businessName"] }}</h3>
+      <h3>Über uns</h3>
       <p class="multiline">{{ settings()["footerText"] }}</p>
       <div class="social-links">
         <a
@@ -26,7 +31,7 @@
       </div>
     </div>
     <div class="footer__section">
-      <h4>Kontakt</h4>
+      <h3>Kontakt</h3>
       <p>
         {{ settings()["street"] }}<br />{{ settings()["postalCode"] }}
         {{ settings()["city"] }}
@@ -37,13 +42,16 @@
           >{{ settings()["email"] }}</a
         >
       </p>
+    </div>
+    <div class="footer__section">
+      <h3>Öffnungszeiten</h3>
       <p class="multiline">{{ settings()["hours"] }}</p>
     </div>
   </div>
   <div class="footer__bottom">
     <div class="footer__legal">
-      <span>© {{ year }} {{ settings()["businessName"] }}</span>
-      <nav class="legal-links">
+      <span>© {{ year }} {{ settings()["businessName"] }} · Emmendingen</span>
+      <nav class="legal-links" aria-label="Rechtliches">
         <a routerLink="/impressum" queryParamsHandling="preserve">Impressum</a
         ><a routerLink="/datenschutz" queryParamsHandling="preserve"
           >Datenschutz</a

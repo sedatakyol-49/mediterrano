@@ -18,16 +18,6 @@
     </a>
 
     <ul class="links desktop">
-      <li *ngIf="site.enabled('angebot-anfragen')">
-        <a routerLink="/angebot-anfragen" routerLinkActive="active"
-          >Angebot anfragen</a
-        >
-      </li>
-      <li *ngIf="site.enabled('catering-anfragen')">
-        <a routerLink="/catering-anfragen" routerLinkActive="active"
-          >Catering</a
-        >
-      </li>
       <li>
         <a
           routerLink="/"
@@ -43,6 +33,16 @@
           queryParamsHandling="preserve"
           routerLinkActive="active"
           >Speisekarte</a
+        >
+      </li>
+      <li *ngIf="site.enabled('angebot-anfragen')">
+        <a routerLink="/angebot-anfragen" routerLinkActive="active"
+          >Angebot anfragen</a
+        >
+      </li>
+      <li *ngIf="site.enabled('catering-anfragen')">
+        <a routerLink="/catering-anfragen" routerLinkActive="active"
+          >Catering</a
         >
       </li>
       <li *ngIf="site.enabled('ueber-uns')">
@@ -92,20 +92,6 @@
   >
     <div class="mobile-menu__panel" (click)="$event.stopPropagation()">
       <a
-        *ngIf="site.enabled('angebot-anfragen')"
-        routerLink="/angebot-anfragen"
-        (click)="close()"
-        routerLinkActive="active"
-        >Angebot anfragen</a
-      >
-      <a
-        *ngIf="site.enabled('catering-anfragen')"
-        routerLink="/catering-anfragen"
-        (click)="close()"
-        routerLinkActive="active"
-        >Catering anfragen</a
-      >
-      <a
         routerLink="/"
         queryParamsHandling="preserve"
         (click)="close()"
@@ -120,6 +106,20 @@
         (click)="close()"
         routerLinkActive="active"
         >Speisekarte</a
+      >
+      <a
+        *ngIf="site.enabled('angebot-anfragen')"
+        routerLink="/angebot-anfragen"
+        (click)="close()"
+        routerLinkActive="active"
+        >Angebot anfragen</a
+      >
+      <a
+        *ngIf="site.enabled('catering-anfragen')"
+        routerLink="/catering-anfragen"
+        (click)="close()"
+        routerLinkActive="active"
+        >Catering anfragen</a
       >
       <a
         *ngIf="site.enabled('ueber-uns')"

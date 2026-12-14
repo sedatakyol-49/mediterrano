@@ -13,6 +13,7 @@ import { FloatingContactComponent } from './components/floating-contact/floating
   imports: [RouterOutlet, NavbarComponent, FooterComponent, FloatingContactComponent, NgIf],
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  host: { '[class.site]': '!isAdmin' },
 })
 export class App {
   readonly content = inject(ContentService);
