@@ -49,6 +49,8 @@ export function printShell(
 }
 /** Smallest text scale used to fit a label before it counts as overflowing. */
 const MIN_LABEL_FIT = 0.6;
+/** Compact labels use smaller base sizes, so their floor is higher (7pt × 0.72 ≈ 5pt minimum print size). */
+const MIN_COMPACT_FIT = 0.72;
 /**
  * Shrinks each label's text (via the --fit CSS variable) to the largest scale
  * that fits its fixed size. Returns how many labels still overflow at the minimum.
@@ -62,7 +64,7 @@ export function fitLabels(doc: Document): number {
     el.style.setProperty('--fit', '1');
     if (!overflows(el)) continue;
     // Binary search the largest scale in [MIN_LABEL_FIT, 1] that fits.
-    let lo = MIN_LABEL_FIT;
+    let lo = el.classList.contains('compact') ? MIN_COMPACT_FIT : MIN_LABEL_FIT;
     let hi = 1;
     el.style.setProperty('--fit', String(lo));
     if (overflows(el)) {
@@ -156,6 +158,10 @@ export function labelsDocument(
     throw new Error(
       'Die Etiketten passen nicht auf die Seite oder die Auswahl ist leer (maximal 200).',
     );
+  // Larger sheets get proportionally larger type; fitLabels() still shrinks overfull labels.
+  const scale = Math.min(1.5, Math.max(1, Math.min(w / 70, h / 45))).toFixed(3);
+  // Small counter/package labels (e.g. 70 × 37 mm) use a denser two-column layout.
+  const compact = h < 45 || w < 60;
   const labelHtml = (l: LabelRecord) => {
     const basis =
       l.priceBasis === '100g'
@@ -171,7 +177,7 @@ export function labelsDocument(
       (l.priceBasis === 'package' && l.unit === 'ml')
         ? 'l'
         : 'kg';
-    return `<article class="label ${escape(l.layout)}"><header>${image(company['logoImage'] || '', 'logo')}<div><h2>${escape(l.name)}</h2>${l.subtitle ? `<p>${escape(l.subtitle)}</p>` : ''}</div></header>${l.layout === 'detail' ? image(l.image, 'product-photo') : ''}<div class="price">${escape(euros(l.priceCents))}<small> ${basis}</small></div>${l.quantity !== null && l.priceBasis === 'package' ? `<p>Inhalt: ${escape(l.quantity)} ${escape(l.unit)}</p>` : ''}${base !== null ? `<p class="base">Grundpreis: ${escape(euros(base))} / ${baseUnit}</p>` : ''}${l.bestBefore ? `<p>Mindestens haltbar bis: ${germanDate(l.bestBefore)}</p>` : ''}${l.batch ? `<p>Charge: ${escape(l.batch)}</p>` : ''}${(['ingredients', 'allergens', 'storage', 'nutrition', 'origin'] as const).map((key, i) => (l[key] ? `<p class="detail-text"><b>${['Zutaten', 'Allergene', 'Lagerung', 'Nährwerte', 'Herkunft'][i]}:</b> ${escape(l[key])}</p>` : '')).join('')}${l.layout === 'package' ? `<p class="producer">${escape(company['businessName'])} · ${escape(company['street'])} · ${escape(company['postalCode'])} ${escape(company['city'])}</p>` : ''}</article>`;
+    return `<article class="label ${escape(l.layout)}${compact ? ' compact' : ''}"><header>${image(company['logoImage'] || '', 'logo')}<div><h2>${escape(l.name)}</h2>${l.subtitle ? `<p>${escape(l.subtitle)}</p>` : ''}</div></header>${l.layout === 'detail' ? image(l.image, 'product-photo') : ''}<div class="facts"><div class="price">${escape(euros(l.priceCents))}<small> ${basis}</small></div><div class="keys">${l.quantity !== null && l.priceBasis === 'package' ? `<p class="key"><b>Inhalt:</b> ${escape(l.quantity)} ${escape(l.unit)}</p>` : ''}${base !== null ? `<p class="key"><b>Grundpreis:</b> ${escape(euros(base))} / ${baseUnit}</p>` : ''}${l.origin ? `<p class="key"><b>Herkunft:</b> ${escape(l.origin)}</p>` : ''}${l.bestBefore ? `<p>Mindestens haltbar bis: ${germanDate(l.bestBefore)}</p>` : ''}${l.batch ? `<p>Charge: ${escape(l.batch)}</p>` : ''}</div></div><div class="details">${(['ingredients', 'allergens', 'storage', 'nutrition'] as const).map((key, i) => (l[key] ? `<p class="detail-text"><b>${['Zutaten', 'Allergene', 'Lagerung', 'Nährwerte'][i]}:</b> ${escape(l[key])}</p>` : '')).join('')}${l.layout === 'package' ? `<p class="producer">${escape(company['businessName'])} · ${escape(company['street'])} · ${escape(company['postalCode'])} ${escape(company['city'])}</p>` : ''}</div></article>`;
   };
   const pages = [];
   for (let i = 0; i < labels.length; i += cols * rows)
@@ -187,9 +193,12 @@ export function labelsDocument(
     `
     .paper{padding:${m}mm;${settings.paper === 'single' ? `width:${w}mm;min-height:${h}mm;` : ''}}
     .label-sheet{display:grid;grid-template-columns:repeat(${cols},${w}mm);gap:${g}mm;align-content:start}
-    .label{--fit:1;width:${w}mm;height:${h}mm;border:.2mm solid #929d94;padding:calc(3mm*var(--fit));color:#17291e;font-size:calc(9pt*var(--fit));line-height:1.2;overflow:hidden;break-inside:avoid;overflow-wrap:anywhere}
-    .label header{display:flex;gap:2mm;align-items:center;margin-bottom:calc(2mm*var(--fit))}.label header>div{min-width:0}.label h2{font-size:calc(12pt*var(--fit));line-height:1.15;margin:0 0 calc(1mm*var(--fit))}.label p{margin:0 0 calc(1mm*var(--fit))}.logo{flex:none;width:calc(13mm*var(--fit));height:calc(10mm*var(--fit))}.price{font-size:calc(20pt*var(--fit));font-weight:700;line-height:1.1;margin:calc(1mm*var(--fit)) 0}.price small{font-size:calc(9pt*var(--fit));font-weight:400}.detail-text,.producer,.base{font-size:calc(8pt*var(--fit))}.product-photo{float:left;width:calc(24mm*var(--fit));height:calc(25mm*var(--fit));margin:0 3mm 2mm 0}.counter h2{font-size:calc(14pt*var(--fit))}.counter .price{font-size:calc(24pt*var(--fit))}.detail header{border-bottom:.5mm solid #334e3c;padding-bottom:calc(2mm*var(--fit))}.producer{margin-top:calc(2mm*var(--fit))!important;color:#58675f}
-    .package header{margin-bottom:calc(1mm*var(--fit))}.package .producer{margin-top:calc(1mm*var(--fit))!important}
+    .label{--fit:1;--s:${scale};--k:calc(var(--s)*var(--fit));width:${w}mm;height:${h}mm;border:.2mm solid #929d94;padding:calc(3mm*var(--k));color:#17291e;font-size:calc(9pt*var(--k));line-height:1.2;overflow:hidden;break-inside:avoid;overflow-wrap:anywhere}
+    .label header{display:flex;gap:2mm;align-items:center;margin-bottom:calc(2mm*var(--k))}.label header>div{min-width:0}.label h2{font-size:calc(16pt*var(--k));line-height:1.15;margin:0 0 calc(1mm*var(--k))}.label p{margin:0 0 calc(1mm*var(--k))}.logo{flex:none;width:calc(13mm*var(--k));height:calc(10mm*var(--k))}.price{font-size:calc(20pt*var(--k));font-weight:700;line-height:1.1;margin:calc(1mm*var(--k)) 0}.price small{font-size:calc(9pt*var(--k));font-weight:400}.key{font-size:calc(10.5pt*var(--k))}.key b{font-weight:700}.detail-text,.producer{font-size:calc(8pt*var(--k))}.product-photo{float:left;width:calc(24mm*var(--k));height:calc(25mm*var(--k));margin:0 3mm 2mm 0}.counter h2{font-size:calc(14pt*var(--k))}.counter .price{font-size:calc(24pt*var(--k))}.detail header{border-bottom:.5mm solid #334e3c;padding-bottom:calc(2mm*var(--k))}.producer{margin-top:calc(2mm*var(--k))!important;color:#58675f}
+    .package header{margin-bottom:calc(1mm*var(--k))}.package .producer{margin-top:calc(1mm*var(--k))!important}
+    .compact{padding:calc(1.8mm*var(--k)) calc(2.2mm*var(--k));line-height:1.12}.compact header{gap:1.5mm;margin-bottom:calc(.8mm*var(--k))!important}.compact .logo{width:calc(9mm*var(--k));height:calc(7mm*var(--k))}.compact h2,.counter.compact h2{font-size:calc(12.5pt*var(--k));margin:0}.compact header p{font-size:calc(7.5pt*var(--k));margin:0}
+    .compact .facts{display:flex;gap:calc(2.5mm*var(--k));align-items:flex-start;margin-bottom:calc(.6mm*var(--k))}.compact .price,.counter.compact .price{flex:none;font-size:calc(17pt*var(--k));margin:0;line-height:1}.compact .price small{display:block;font-size:calc(7pt*var(--k))}.compact .keys{min-width:0}.compact .keys p{margin:0;font-size:calc(8.5pt*var(--k))}
+    .compact .details{font-size:calc(7pt*var(--k))}.compact .detail-text{display:inline;margin:0;font-size:inherit}.compact .detail-text+.detail-text::before{content:' · '}.compact .producer{display:block;margin:calc(.5mm*var(--k)) 0 0!important;font-size:inherit}
     .label.too-long{outline:.6mm solid #c0392b;outline-offset:-.6mm}
     @media print{.paper{padding:0;min-height:0}.label{border-color:#bbb}.label.too-long{outline:none}}
   `,

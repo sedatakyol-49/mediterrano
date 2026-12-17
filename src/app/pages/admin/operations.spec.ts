@@ -10,7 +10,7 @@ describe('Business operations', () => {
   let component: OperationsComponent;
   it('mixes editable catalog snapshots and manual items with optional print photos', () => {
     component.addOffer();
-    const product = component.site.products.find(p => p.image)!;
+    const product = component.site.products.find((p) => p.image)!;
     component.offerProductId = product.id;
     component.addLine();
     component.addLine(true);
@@ -23,12 +23,18 @@ describe('Business operations', () => {
     expect(product.name).not.toBe(catalog.name);
     component.offer!.number = 'ANG-TEST';
     component.offer!.customer = 'Customer';
-    component.offer!.lines.forEach(l => l.taxRate = 0);
-    let doc = new DOMParser().parseFromString(offerDocument(component.offer!, ''), 'text/html');
+    component.offer!.lines.forEach((l) => (l.taxRate = 0));
+    let doc = new DOMParser().parseFromString(
+      offerDocument(component.offer!, ''),
+      'text/html',
+    );
     expect(doc.querySelectorAll('.offer-photo').length).toBe(1);
     expect(doc.querySelector('[onerror]')).toBeNull();
     component.offer!.showImages = false;
-    doc = new DOMParser().parseFromString(offerDocument(component.offer!, ''), 'text/html');
+    doc = new DOMParser().parseFromString(
+      offerDocument(component.offer!, ''),
+      'text/html',
+    );
     expect(doc.querySelectorAll('img').length).toBe(0);
     expect(catalog.image).toBe(product.image);
   });
@@ -66,7 +72,7 @@ describe('Business operations', () => {
     component.label!.name = '<script>alert(1)</script>';
     const html = labelsDocument(
       Array(25).fill(component.label),
-      component.printSettings,
+      { width: 70, height: 50, margin: 0, gap: 0, paper: 'a4' },
       {},
     );
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -154,9 +160,57 @@ describe('Business operations', () => {
       frame.remove();
     }
   });
+  it('offers the 100 × 70 mm sheet with large name, Inhalt, Grundpreis and Herkunft', async () => {
+    component.layoutPreset('large');
+    expect(component.printSettings).toEqual({
+      width: 100,
+      height: 70,
+      margin: 3,
+      gap: 3,
+      paper: 'a4',
+    });
+    expect(component.presetId).toBe('large');
+    expect(component.sheetCapacity).toBe(8);
+    component.addLabel(true);
+    const label = {
+      ...component.label!,
+      origin: 'Türkei',
+      quantity: 200,
+      unit: 'g' as const,
+      priceBasis: 'package' as const,
+    };
+    const frame = document.createElement('iframe');
+    frame.style.width = '1000px';
+    document.body.appendChild(frame);
+    try {
+      await new Promise<void>((resolve) => {
+        frame.onload = () => resolve();
+        frame.srcdoc = labelsDocument([label], component.printSettings, {
+          logoImage: 'assets/mediteranno-logo.jpg',
+        });
+      });
+      const doc = frame.contentDocument!;
+      await doc.fonts.ready;
+      expect(fitLabels(doc)).toBe(0);
+      const size = (sel: string) =>
+        parseFloat(getComputedStyle(doc.querySelector(sel)!).fontSize);
+      const keys = [...doc.querySelectorAll('.key')].map((e) => e.textContent);
+      expect(keys.some((t) => t!.startsWith('Herkunft:'))).toBeTrue();
+      expect(size('.label h2')).toBeGreaterThan(size('.key'));
+      if (doc.querySelector('.detail-text'))
+        expect(size('.key')).toBeGreaterThan(size('.detail-text'));
+    } finally {
+      frame.remove();
+      localStorage.removeItem('mediterrano.labelPrint');
+    }
+  });
   it('shrinks text to fit small 70 × 36 mm labels and flags hopeless ones', async () => {
     component.addLabel(true);
-    const short = { ...component.label!, name: 'Gelbe Rosinen', origin: 'Türkei' };
+    const short = {
+      ...component.label!,
+      name: 'Gelbe Rosinen',
+      origin: 'Türkei',
+    };
     const huge = { ...short, ingredients: 'Sehr langer Text '.repeat(60) };
     const frame = document.createElement('iframe');
     frame.style.width = '1000px';

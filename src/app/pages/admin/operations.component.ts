@@ -56,13 +56,7 @@ export class OperationsComponent implements OnChanges {
   productId = '';
   offerProductId = '';
   copies: Record<string, number> = {};
-  printSettings: LabelPrintSettings = {
-    width: 70,
-    height: 50,
-    margin: 0,
-    gap: 0,
-    paper: 'a4',
-  };
+  printSettings: LabelPrintSettings = this.storedPrintSettings();
   month = this.today().slice(0, 7);
   employeeFilter = '';
   shiftKind = 'actual';
@@ -242,32 +236,118 @@ export class OperationsComponent implements OnChanges {
     this.label.priceCents = product.priceCents;
     this.markDirty();
   }
-  layoutPreset(value: string) {
-    if (value === 'wide')
-      this.printSettings = {
+  readonly labelPresets: (LabelPrintSettings & { id: string; name: string })[] =
+    [
+      {
+        id: 'large',
+        name: 'Großetikett · 100 × 70 mm · 8 pro Bogen',
+        width: 100,
+        height: 70,
+        margin: 3,
+        gap: 3,
+        paper: 'a4',
+      },
+      {
+        id: 'package',
+        name: 'Verpackung · 70 × 50 mm',
+        width: 70,
+        height: 50,
+        margin: 0,
+        gap: 0,
+        paper: 'a4',
+      },
+      {
+        id: 'small',
+        name: 'Theke · 70 × 37 mm',
+        width: 70,
+        height: 37,
+        margin: 0,
+        gap: 0,
+        paper: 'a4',
+      },
+      {
+        id: 'wide',
+        name: '2 × 7 · 99 × 38 mm',
         width: 99,
         height: 38,
         margin: 5,
         gap: 2,
         paper: 'a4',
-      };
-    else if (value === 'detail')
-      this.printSettings = {
+      },
+      {
+        id: 'detail',
+        name: 'Langetiketten · 190 × 65 mm',
         width: 190,
         height: 65,
         margin: 10,
         gap: 3,
         paper: 'a4',
-      };
-    else
-      this.printSettings = {
-        width: 70,
-        height: value === 'small' ? 37 : 50,
-        margin: 0,
-        gap: 0,
-        paper: 'a4',
-      };
+      },
+    ];
+  get presetId(): string {
+    const p = this.printSettings;
+    return (
+      this.labelPresets.find(
+        (x) =>
+          x.width === p.width &&
+          x.height === p.height &&
+          x.margin === p.margin &&
+          x.gap === p.gap,
+      )?.id ?? 'custom'
+    );
   }
+  get sheetCapacity(): number {
+    const { width: w, height: h, margin: m, gap: g } = this.printSettings;
+    const n = (page: number, size: number) =>
+      Math.max(0, Math.floor((page - 2 * m + g) / (size + g)));
+    return [w, h, m, g].every((v) => Number.isFinite(v) && v >= 0) &&
+      w > 0 &&
+      h > 0
+      ? n(210, w) * n(297, h)
+      : 0;
+  }
+  layoutPreset(value: string) {
+    const preset = this.labelPresets.find((x) => x.id === value);
+    if (!preset) return;
+    const { id, name, ...settings } = preset;
+    this.printSettings = settings;
+    this.rememberPrintSettings();
+  }
+  rememberPrintSettings() {
+    try {
+      localStorage.setItem(
+        'mediterrano.labelPrint',
+        JSON.stringify(this.printSettings),
+      );
+    } catch {}
+  }
+  private storedPrintSettings(): LabelPrintSettings {
+    const fallback: LabelPrintSettings = {
+      width: 100,
+      height: 70,
+      margin: 3,
+      gap: 3,
+      paper: 'a4',
+    };
+    try {
+      const v = JSON.parse(
+        localStorage.getItem('mediterrano.labelPrint') ?? 'null',
+      );
+      if (
+        v &&
+        ['width', 'height', 'margin', 'gap'].every((k) => Number.isFinite(v[k]))
+      )
+        return {
+          width: v.width,
+          height: v.height,
+          margin: v.margin,
+          gap: v.gap,
+          paper: 'a4',
+        };
+    } catch {}
+    return fallback;
+  }
+
   get selectedCopies() {
     return Object.values(this.copies).reduce(
       (a, b) => a + (Number.isFinite(b) ? b : 0),
@@ -392,7 +472,14 @@ export class OperationsComponent implements OnChanges {
     if (catering) {
       offer.lines = catering.selections.flatMap((g) =>
         g.items.map((i) =>
-          line(i.name, inquiry.guests || 1, 'Person', 0, i.description, i.image),
+          line(
+            i.name,
+            inquiry.guests || 1,
+            'Person',
+            0,
+            i.description,
+            i.image,
+          ),
         ),
       );
       if (catering.service !== 'pickup')
@@ -426,7 +513,9 @@ export class OperationsComponent implements OnChanges {
   }
   addLine(manual = false) {
     if (!this.offer) return;
-    const p = manual ? undefined : this.site.products.find((p) => p.id === this.offerProductId);
+    const p = manual
+      ? undefined
+      : this.site.products.find((p) => p.id === this.offerProductId);
     this.offer.lines.push({
       id: this.id(),
       name: p?.name ?? 'Neue Position',
@@ -443,7 +532,10 @@ export class OperationsComponent implements OnChanges {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size > 8 * 1024 * 1024
+    ) {
       this.error = 'Bitte JPG, PNG oder WebP bis 8 MB auswählen.';
       input.value = '';
       return;
